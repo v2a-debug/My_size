@@ -1,4 +1,4 @@
-=== PROJECT DUMP: My_size | 2026-12-14 16:33:42 UTC ===
+=== PROJECT DUMP: My_size | 2026-12-14 16:35:16 UTC ===
 
 ========================================
 FILE: README.md (lines: 13)
@@ -390,7 +390,7 @@ FILE: index.html (lines: 129)
 
 
 ========================================
-FILE: js/app.js (lines: 101)
+FILE: js/app.js (lines: 102)
 ========================================
 (async function initApp() {
   const hideSplash = () => {
@@ -432,7 +432,8 @@ FILE: js/app.js (lines: 101)
     try {
       await engine.initSensors((data) => {
         document.getElementById('val-delta').innerText = data.deltaAlpha + '°';
-        document.getElementById('val-beta').innerText = Math.round(data.beta) + '°';
+        document.getElementById('val-beta').innerText = (engine.isRecording ? data.liveCurve : data.beta) + '°';
+
 
         // Обновление SVG-дуги прогресса (от 0° до 180°)
         const progressEl = document.getElementById('guide-progress');
