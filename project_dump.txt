@@ -1,4 +1,4 @@
-=== PROJECT DUMP: My_size | 2026-12-14 16:57:04 UTC ===
+=== PROJECT DUMP: My_size | 2026-12-14 16:57:46 UTC ===
 
 ========================================
 FILE: README.md (lines: 13)
@@ -19,7 +19,7 @@ FILE: README.md (lines: 13)
 
 
 ========================================
-FILE: css/style.css (lines: 243)
+FILE: css/style.css (lines: 251)
 ========================================
 :root {
   --bg-color: var(--tg-theme-bg-color, #f6f7f9);
@@ -263,6 +263,14 @@ input {
   font-size: 15px;
 }
 
+.result-symmetry {
+  font-size: 13px;
+  color: #059669;
+  background: rgba(5, 150, 105, 0.08);
+  padding: 8px 12px;
+  border-radius: 8px;
+  margin-bottom: 14px;
+}
 
 
 
