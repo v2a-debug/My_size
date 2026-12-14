@@ -23,7 +23,7 @@
     .splash-bar { width: 45%; height: 100%; background: #0a7cff; border-radius: 3px; animation: slide 1s infinite ease-in-out; }
     @keyframes slide { 0% { transform: translateX(-100%); } 100% { transform: translateX(250%); } }
   </style>
-  <link rel="stylesheet" href="css/style.css?v=4" />
+  <link rel="stylesheet" href="css/style.css?v=5" />
 </head>
 <body>
 
@@ -46,7 +46,7 @@
     <!-- Шаг 1: Базовые параметры -->
     <section class="card" id="step-intro">
       <h2>1. Базовые параметры</h2>
-      <p class="subtitle">Камера не используется. Расчет идет только по датчикам движения внутри телефона.</p>
+      <p class="subtitle">Камера не используется. Расчет идет только по датчикам наклона внутри телефона.</p>
       
       <label class="field">
         <span>Ваш рост (см)</span>
@@ -61,43 +61,48 @@
       <button class="btn btn-primary" id="btn-permission">Продолжить к замеру</button>
     </section>
 
-    <!-- Шаг 2: Замер от бока до бока -->
+    <!-- Шаг 2: Замер в 3 тапа (Левый бок -> Центр -> Правый бок) -->
     <section class="card hidden" id="step-measure">
-      <h2>2. Замер от бока до бока</h2>
+      <h2>2. Замер в 3 касания</h2>
       <p class="instruction" id="instruction-text">
-        Держите телефон экраном вверх. Приложите <strong>верхний край</strong> к <strong>левому боку</strong> (под подмышкой) и нажмите «Старт».
+        Приложите <strong>верхний край</strong> телефона к <strong>левому боку</strong> и нажмите «Тап 1: Старт».
       </p>
 
-      <!-- Визуальный SVG-гид (вид сверху, дуга выгнута на себя) -->
+      <!-- Визуальный SVG-гид с 3 точками -->
       <div class="svg-guide-box">
-        <svg viewBox="0 0 280 145" class="guide-svg" aria-label="Схема замера от левого бока до правого">
+        <svg viewBox="0 0 280 150" class="guide-svg" aria-label="Схема замера в 3 точки">
           <path d="M 45,45 C 45,115 235,115 235,45" fill="none" stroke="#e2e8f0" stroke-width="8" stroke-linecap="round" />
           <path id="guide-progress" d="M 45,45 C 45,115 235,115 235,45" fill="none" stroke="#0a7cff" stroke-width="8" stroke-linecap="round" stroke-dasharray="235" stroke-dashoffset="235" />
-          <circle r="5" fill="#0a7cff">
-            <animateMotion dur="2.6s" repeatCount="indefinite" path="M 45,45 C 45,115 235,115 235,45" />
-          </circle>
-          <circle cx="45" cy="45" r="6" fill="#111111" />
-          <text x="45" y="26" text-anchor="middle" class="svg-label">1. Старт (Бок)</text>
-          <text x="140" y="122" text-anchor="middle" class="svg-label">Грудь (спереди)</text>
-          <circle cx="235" cy="45" r="6" fill="#0a7cff" />
-          <text x="235" y="26" text-anchor="middle" class="svg-label">2. Финиш (Бок)</text>
+
+          <!-- Точка 1: Левый бок -->
+          <circle id="dot-1" cx="45" cy="45" r="7" fill="#111111" />
+          <text x="45" y="25" text-anchor="middle" class="svg-label">1. Левый бок</text>
+
+          <!-- Точка 2: Центр груди -->
+          <circle id="dot-2" cx="140" cy="97" r="7" fill="#94a3b8" />
+          <text x="140" y="125" text-anchor="middle" class="svg-label">2. Середина груди</text>
+
+          <!-- Точка 3: Правый бок -->
+          <circle id="dot-3" cx="235" cy="45" r="7" fill="#94a3b8" />
+          <text x="235" y="25" text-anchor="middle" class="svg-label">3. Правый бок</text>
         </svg>
       </div>
 
-      <button class="btn btn-primary" id="btn-start">Старт (приложено к боку)</button>
-      <button class="btn btn-accent hidden" id="btn-stop">Готово (дошла до другого бока)</button>
+      <!-- Единая кнопка для 3 последовательных тапов -->
+      <button class="btn btn-primary" id="btn-tap">Тап 1: Старт (Левый бок)</button>
 
       <div class="telemetry" id="telemetry-box">
-        <div>Пройденная дуга: <strong id="val-delta">0°</strong> (цель ~180°)</div>
-        <div>Изгиб профиля: <strong id="val-beta">0°</strong></div>
+        <div>Текущая дуга: <strong id="val-delta">0°</strong></div>
+        <div>Четверть 1 (левая): <strong id="val-q1">—</strong> · Четверть 2 (правая): <strong id="val-q2">—</strong></div>
       </div>
     </section>
 
-    <!-- Шаг 3: Результат + мгновенная корректировка роста и веса -->
+    <!-- Шаг 3: Результат + мгновенная корректировка -->
     <section class="card hidden" id="step-result">
       <h2>Ваш идеальный размер</h2>
       <div class="result-badge" id="result-size">—</div>
       <p class="result-details" id="result-details"></p>
+      <p class="result-symmetry" id="result-symmetry"></p>
 
       <div class="recalc-box">
         <div class="recalc-title" id="result-base-params">Параметры расчета:</div>
@@ -119,11 +124,11 @@
   </main>
 
   <footer class="footer">
-    <span>My_size v1.3</span>
+    <span>My_size v1.4</span>
   </footer>
 
-  <script src="js/measure-engine.js?v=4" defer></script>
-  <script src="js/app.js?v=4" defer></script>
+  <script src="js/measure-engine.js?v=5" defer></script>
+  <script src="js/app.js?v=5" defer></script>
   <script>
     setTimeout(() => {
       const s = document.getElementById('splash-screen');
