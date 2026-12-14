@@ -263,12 +263,14 @@
     const res = engine.submitCalibration(realCm);
     msgEl.style.color = res.ok ? '#059669' : '#dc2626';
     msgEl.innerText = res.msg;
-   if (res.ok) {
- document.getElementById('input-real-cm').value = '';
-    const zKey = engine.lastMeasurement.zoneKey;
-    const zBtn = document.querySelector(.zone-btn[data-zone="${zKey}"]);
-    if (zBtn) zBtn.innerText = ${sizeConfig.zones[zKey].name} · ${realCm} см ✓;
-  renderResultsPanel();
-}
-});
+
+    if (res.ok) {
+      document.getElementById('input-real-cm').value = '';
+      const zKey = engine.lastMeasurement.zoneKey;
+      const zBtn = document.querySelector(`.zone-btn[data-zone="${zKey}"]`);
+      if (zBtn) zBtn.innerText = `${sizeConfig.zones[zKey].name} · ${realCm} см ✓`;
+      renderResultsPanel();
+    }
+  });
 })();
+
