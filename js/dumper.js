@@ -2,6 +2,9 @@
   const params = new URLSearchParams(window.location.search);
   if (params.get('dump') !== '1') return;
 
+  const splash = document.getElementById('splash-screen');
+  if (splash) splash.remove();
+
   const files = [
     'README.md',
     'index.html',
