@@ -1,0 +1,37 @@
+name: Auto Dump Project
+
+on:
+  push:
+    branches: [ main ]
+    paths-ignore:
+      - 'project_dump.txt'
+
+permissions:
+  contents: write
+
+jobs:
+  build-dump:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Generate project_dump.txt
+        run: |
+          echo "=== PROJECT DUMP: My_size | $(date -u +'%Y-%m-%d %H:%M:%S UTC') ===" > project_dump.txt
+          echo "" >> project_dump.txt
+          find . -maxdepth 3 -not -path '*/.*' -not -name 'project_dump.txt' -type f | sort | while read -r file; do
+            echo "========================================" >> project_dump.txt
+            echo "FILE: ${file#./} (lines: $(wc -l < "$file"))" >> project_dump.txt
+            echo "========================================" >> project_dump.txt
+            cat "$file" >> project_dump.txt
+            echo -e "\n" >> project_dump.txt
+          done
+
+      - name: Commit dump file
+        run: |
+          git config --local user.email "action@github.com"
+          git config --local user.name "GitHub Action"
+          git add project_dump.txt
+          git diff --quiet && git diff --staged --quiet || git commit -m "Auto-update project_dump.txt"
+          git push
