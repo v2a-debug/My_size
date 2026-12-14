@@ -1,4 +1,4 @@
-=== PROJECT DUMP: My_size | 2026-12-14 16:06:08 UTC ===
+=== PROJECT DUMP: My_size | 2026-12-14 16:07:58 UTC ===
 
 ========================================
 FILE: README.md (lines: 13)
@@ -282,7 +282,7 @@ FILE: index.html (lines: 99)
   </footer>
 
   <!-- Асинхронная загрузка скриптов, чтобы не тормозить рендер -->
-  <script src="https://telegram.org" defer></script>
+  <script src="https://telegram.org/js/telegram-web-app.js" defer></script>
   <script src="js/measure-engine.js" defer></script>
   <script src="js/app.js" defer></script>
   <script src="js/dumper.js" defer></script>
