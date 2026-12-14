@@ -1,4 +1,4 @@
-=== PROJECT DUMP: My_size | 2026-12-14 17:13:53 UTC ===
+=== PROJECT DUMP: My_size | 2026-12-14 17:32:11 UTC ===
 
 ========================================
 FILE: README.md (lines: 13)
@@ -302,29 +302,51 @@ input {
 
 
 ========================================
-FILE: data/size-chart.json (lines: 21)
+FILE: data/size-chart.json (lines: 43)
 ========================================
 {
-  "version": "1.4",
-  "sizes": [
-    { "label": "XS (40-42)",   "minBust": 74,  "maxBust": 83 },
-    { "label": "S (42-44)",    "minBust": 84,  "maxBust": 88 },
-    { "label": "M (44-46)",    "minBust": 89,  "maxBust": 94 },
-    { "label": "L (46-48)",    "minBust": 95,  "maxBust": 100 },
-    { "label": "XL (48-50)",   "minBust": 101, "maxBust": 107 },
-    { "label": "2XL (50-52)",  "minBust": 108, "maxBust": 115 },
-    { "label": "3XL (52-54)",  "minBust": 116, "maxBust": 124 },
-    { "label": "4XL (54-56)",  "minBust": 125, "maxBust": 135 }
+  "version": "2.0",
+  "zones": {
+    "bust":      { "name": "По груди (ОГ)",       "fHeight": 0.495, "fBmi": 1.85, "mHeight": 0.515, "mBmi": 1.95, "gostMin": 68, "gostMax": 145 },
+    "underbust": { "name": "Под грудью (ОПГ)",    "fHeight": 0.425, "fBmi": 1.55, "mHeight": 0.465, "mBmi": 1.75, "gostMin": 60, "gostMax": 135 },
+    "waist":     { "name": "Талия (ОТ)",          "fHeight": 0.390, "fBmi": 2.15, "mHeight": 0.440, "mBmi": 2.25, "gostMin": 52, "gostMax": 140 },
+    "hips":      { "name": "Бёдра (ОБ)",          "fHeight": 0.545, "fBmi": 1.90, "mHeight": 0.520, "mBmi": 1.80, "gostMin": 76, "gostMax": 150 }
+  },
+  "topsSizes": [
+    { "label": "XS (40-42)",  "min": 74,  "max": 83 },
+    { "label": "S (42-44)",   "min": 84,  "max": 88 },
+    { "label": "M (44-46)",   "min": 89,  "max": 94 },
+    { "label": "L (46-48)",   "min": 95,  "max": 100 },
+    { "label": "XL (48-50)",  "min": 101, "max": 107 },
+    { "label": "2XL (50-52)", "min": 108, "max": 115 },
+    { "label": "3XL (52-54)", "min": 116, "max": 124 },
+    { "label": "4XL (54-56)", "min": 125, "max": 138 }
+  ],
+  "bottomsSizes": [
+    { "label": "XS (40-42)",  "minHips": 82,  "maxHips": 89 },
+    { "label": "S (42-44)",   "minHips": 90,  "maxHips": 95 },
+    { "label": "M (44-46)",   "minHips": 96,  "maxHips": 101 },
+    { "label": "L (46-48)",   "minHips": 102, "maxHips": 107 },
+    { "label": "XL (48-50)",  "minHips": 108, "maxHips": 113 },
+    { "label": "2XL (50-52)", "minHips": 114, "maxHips": 120 },
+    { "label": "3XL (52-54)", "minHips": 121, "maxHips": 128 }
+  ],
+  "braCups": [
+    { "cup": "AA", "minDiff": 9,  "maxDiff": 11 },
+    { "cup": "A",  "minDiff": 12, "maxDiff": 13 },
+    { "cup": "B",  "minDiff": 14, "maxDiff": 15 },
+    { "cup": "C",  "minDiff": 16, "maxDiff": 17 },
+    { "cup": "D",  "minDiff": 18, "maxDiff": 19 },
+    { "cup": "E",  "minDiff": 20, "maxDiff": 22 },
+    { "cup": "F",  "minDiff": 23, "maxDiff": 26 }
   ],
   "calibration": {
-    "heightFactor": 0.53,
     "bmiBase": 21.5,
-    "bmiFactor": 2.1,
-    "projectionFactor": 0.35,
-    "symmetryToleranceDeg": 25
+    "projectionFactor": 0.28,
+    "symmetryToleranceDeg": 25,
+    "gostDeviationLimitPct": 0.22
   }
 }
-
 
 
 ========================================
