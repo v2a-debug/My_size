@@ -38,7 +38,8 @@
     try {
       await engine.initSensors((data) => {
         document.getElementById('val-delta').innerText = data.deltaAlpha + '°';
-        document.getElementById('val-beta').innerText = Math.round(data.beta) + '°';
+        document.getElementById('val-beta').innerText = (engine.isRecording ? data.liveCurve : data.beta) + '°';
+
 
         // Обновление SVG-дуги прогресса (от 0° до 180°)
         const progressEl = document.getElementById('guide-progress');
