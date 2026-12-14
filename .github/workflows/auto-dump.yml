@@ -1,10 +1,11 @@
-name: Auto Dump Project
+name: Auto Dump & Optimize Assets
 
 on:
   push:
     branches: [ main ]
     paths-ignore:
       - 'project_dump.txt'
+      - 'assets/*.webp'
 
 permissions:
   contents: write
@@ -16,11 +17,19 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      - name: Convert JPG to WebP
+        run: |
+          sudo apt-get update && sudo apt-get install -y webp
+          for f in assets/*.jpg; do
+            [ -e "$f" ] || continue
+            cwebp -q 82 -resize 640 0 "$f" -o "${f%.jpg}.webp"
+          done
+
       - name: Generate project_dump.txt
         run: |
           echo "=== PROJECT DUMP: My_size | $(date -u +'%Y-%m-%d %H:%M:%S UTC') ===" > project_dump.txt
           echo "" >> project_dump.txt
-          find . -maxdepth 3 -not -path '*/.*' -not -name 'project_dump.txt' -type f | sort | while read -r file; do
+          find . -maxdepth 3 -not -path '*/.*' -not -path './assets/*' -not -name 'project_dump.txt' -type f | sort | while read -r file; do
             echo "========================================" >> project_dump.txt
             echo "FILE: ${file#./} (lines: $(wc -l < "$file"))" >> project_dump.txt
             echo "========================================" >> project_dump.txt
@@ -28,10 +37,10 @@ jobs:
             echo -e "\n" >> project_dump.txt
           done
 
-      - name: Commit dump file
+      - name: Commit changes
         run: |
           git config --local user.email "action@github.com"
           git config --local user.name "GitHub Action"
-          git add project_dump.txt
-          git diff --quiet && git diff --staged --quiet || git commit -m "Auto-update project_dump.txt"
+          git add project_dump.txt assets/*.webp
+          git diff --quiet && git diff --staged --quiet || git commit -m "Auto-update dump and webp assets"
           git push
