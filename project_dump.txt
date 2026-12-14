@@ -1,4 +1,4 @@
-=== PROJECT DUMP: My_size | 2026-12-14 17:33:52 UTC ===
+=== PROJECT DUMP: My_size | 2026-12-14 17:42:23 UTC ===
 
 ========================================
 FILE: README.md (lines: 13)
@@ -552,7 +552,7 @@ FILE: data/size-chart.json (lines: 43)
 
 
 ========================================
-FILE: index.html (lines: 160)
+FILE: index.html (lines: 148)
 ========================================
 <!DOCTYPE html>
 <html lang="ru">
@@ -561,7 +561,7 @@ FILE: index.html (lines: 160)
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>My_size — Умная примерочная</title>
   <style>
-    body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #f6f7f9; }
+    body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #f2f4f8; }
     #splash-screen {
       position: fixed; inset: 0; background: #ffffff; z-index: 9999;
       display: flex; flex-direction: column; align-items: center; justify-content: center;
@@ -569,9 +569,9 @@ FILE: index.html (lines: 160)
     }
     #splash-screen.fade-out { opacity: 0; visibility: hidden; pointer-events: none; }
     .splash-logo {
-      width: 64px; height: 64px; border-radius: 18px; background: #111; color: #fff;
-      display: flex; align-items: center; justify-content: center; font-size: 24px; font-weight: 700;
-      margin-bottom: 16px; box-shadow: 0 8px 24px rgba(0,0,0,0.12);
+      width: 64px; height: 64px; border-radius: 18px; background: linear-gradient(135deg, #0a7cff, #6366f1); color: #fff;
+      display: flex; align-items: center; justify-content: center; font-size: 26px; font-weight: 700;
+      margin-bottom: 16px; box-shadow: 0 8px 24px rgba(10,124,255,0.25);
     }
     .splash-title { font-size: 18px; font-weight: 600; color: #111; margin-bottom: 6px; }
     .splash-sub { font-size: 13px; color: #6e7681; margin-bottom: 20px; }
@@ -579,11 +579,11 @@ FILE: index.html (lines: 160)
     .splash-bar { width: 45%; height: 100%; background: #0a7cff; border-radius: 3px; animation: slide 1s infinite ease-in-out; }
     @keyframes slide { 0% { transform: translateX(-100%); } 100% { transform: translateX(250%); } }
   </style>
-  <link rel="stylesheet" href="css/style.css?v=7" />
+  <link rel="stylesheet" href="css/style.css?v=8" />
 </head>
 <body>
 
-  <!-- Мгновенная заставка -->
+  <!-- Заставка -->
   <div id="splash-screen">
     <div class="splash-logo">M</div>
     <div class="splash-title">Умная примерочная</div>
@@ -600,14 +600,11 @@ FILE: index.html (lines: 160)
 
   <main class="container">
 
-    <!-- ВЕРХНИЙ БЛОК: ЗАМЕРЯЛЬЩИК (заблокирован до ввода параметров) -->
+    <!-- ВЕРХНИЙ БЛОК: ЗАМЕРЯЛЬЩИК -->
     <section class="card measurer-card locked" id="measurer-panel">
       <div class="measurer-header">
         <span class="badge-zone" id="active-zone-badge">Зона не выбрана</span>
-        <div class="dir-mini">
-          <button type="button" class="dir-btn active" id="dir-lr" title="От левого бока к правому">Л → П</button>
-          <button type="button" class="dir-btn" id="dir-rl" title="От правого бока к левому">П → Л</button>
-        </div>
+        <span class="dir-auto-tag" id="dir-auto-tag">Авто-направление</span>
       </div>
 
       <p class="instruction" id="instruction-text">
@@ -617,21 +614,21 @@ FILE: index.html (lines: 160)
       <!-- Визуальный SVG-гид -->
       <div class="svg-guide-box">
         <svg viewBox="0 0 280 135" class="guide-svg">
-          <path id="guide-track" d="M 235,40 C 235,105 45,105 45,40" fill="none" stroke="#e2e8f0" stroke-width="8" stroke-linecap="round" />
-          <path id="guide-progress" d="M 235,40 C 235,105 45,105 45,40" fill="none" stroke="#0a7cff" stroke-width="8" stroke-linecap="round" stroke-dasharray="235" stroke-dashoffset="235" />
+          <path id="guide-track" d="M 235,40 C 235,105 45,105 45,40" fill="none" stroke="#e2e8f0" stroke-width="9" stroke-linecap="round" />
+          <path id="guide-progress" d="M 235,40 C 235,105 45,105 45,40" fill="none" stroke="#0a7cff" stroke-width="9" stroke-linecap="round" stroke-dasharray="235" stroke-dashoffset="235" />
 
-          <circle id="dot-1" cx="235" cy="40" r="7" fill="#111111" />
-          <text id="label-1" x="235" y="22" text-anchor="middle" class="svg-label">1. Левый бок</text>
+          <circle id="dot-1" cx="235" cy="40" r="7" fill="#0a7cff" />
+          <text id="label-1" x="235" y="22" text-anchor="middle" class="svg-label">Старт (Бок)</text>
 
-          <circle id="dot-2" cx="140" cy="89" r="7" fill="#94a3b8" />
-          <text x="140" y="116" text-anchor="middle" class="svg-label">2. Центр (1/4)</text>
+          <circle id="dot-2" cx="140" cy="89" r="7" fill="#cbd5e1" />
+          <text x="140" y="116" text-anchor="middle" class="svg-label">Середина (1/4)</text>
 
-          <circle id="dot-3" cx="45" cy="40" r="7" fill="#94a3b8" />
-          <text id="label-3" x="45" y="22" text-anchor="middle" class="svg-label">3. Правый бок</text>
+          <circle id="dot-3" cx="45" cy="40" r="7" fill="#cbd5e1" />
+          <text id="label-3" x="45" y="22" text-anchor="middle" class="svg-label">Финиш (Бок)</text>
         </svg>
       </div>
 
-      <button class="btn btn-primary" id="btn-tap" disabled>Сначала заполните параметры ↓</button>
+      <button class="btn btn-stage-0" id="btn-tap" disabled>Сначала заполните параметры ↓</button>
 
       <div class="telemetry">
         <div>Дуга: <strong id="val-delta">0°</strong></div>
@@ -639,29 +636,23 @@ FILE: index.html (lines: 160)
       </div>
     </section>
 
-    <!-- БЛОК РЕЗУЛЬТАТОВ И ПОДБОРА ИЗДЕЛИЙ (появляется после первого замера) -->
+    <!-- БЛОК РЕЗУЛЬТАТОВ И ПОДБОРА ИЗДЕЛИЙ -->
     <section class="card hidden" id="results-panel">
       <h2>Ваша карта мерок и размеры</h2>
-      
-      <!-- Накопленные мерки -->
       <div class="metrics-grid" id="metrics-grid"></div>
-
-      <!-- Умные рекомендации по изделиям -->
       <div class="garments-box" id="garments-box"></div>
 
-      <!-- Кнопка вызова деликатной калибровки -->
       <div class="calib-prompt">
         <span>Данные не сошлись? Помогите сделать расчёт точнее:</span>
         <button type="button" class="link-btn" id="btn-open-calib">Указать реальный замер по ленте</button>
       </div>
 
-      <!-- Скрытая форма калибровки с ГОСТ-фильтром -->
       <div class="calib-form hidden" id="calib-form">
         <div class="calib-title">Уточнение для <strong id="calib-zone-name">зоны</strong></div>
         <p class="calib-hint">Укажите значение по сантиметровой ленте — следующие замеры подстроятся под ваши пропорции.</p>
         <div class="calib-row">
           <input type="number" id="input-real-cm" placeholder="См по ленте" min="45" max="165" />
-          <button type="button" class="btn btn-accent" id="btn-save-calib">Сохранить</button>
+          <button type="button" class="btn btn-stage-0" id="btn-save-calib">Сохранить</button>
         </div>
         <div class="calib-msg" id="calib-msg"></div>
       </div>
@@ -669,10 +660,7 @@ FILE: index.html (lines: 160)
 
     <!-- НИЖНИЙ БЛОК: БАЗОВЫЕ ПАРАМЕТРЫ И ВЫБОР ЗОНЫ -->
     <section class="card" id="params-panel">
-      <h2>Параметры и зона замера</h2>
-      <p class="subtitle">Камера не используется. Выберите зону, которую хотите измерить:</p>
-
-      <!-- Выбор зоны замера -->
+      <h2>1. Выберите зону замера</h2>
       <div class="zone-grid" id="zone-grid">
         <button type="button" class="zone-btn" data-zone="bust">По груди (ОГ)</button>
         <button type="button" class="zone-btn" data-zone="underbust">Под грудью (ОПГ)</button>
@@ -680,7 +668,7 @@ FILE: index.html (lines: 160)
         <button type="button" class="zone-btn" data-zone="hips">Бёдра (ОБ)</button>
       </div>
 
-      <!-- Пол, Рост, Вес -->
+      <h2>2. Ваши базовые параметры</h2>
       <div class="gender-switch">
         <button type="button" class="gender-btn active" data-gender="F">Женский</button>
         <button type="button" class="gender-btn" data-gender="M">Мужской</button>
@@ -701,11 +689,11 @@ FILE: index.html (lines: 160)
   </main>
 
   <footer class="footer">
-    <span>My_size v2.0 · Без камеры</span>
+    <span>My_size v2.1 · Без камеры</span>
   </footer>
 
-  <script src="js/measure-engine.js?v=7" defer></script>
-  <script src="js/app.js?v=7" defer></script>
+  <script src="js/measure-engine.js?v=8" defer></script>
+  <script src="js/app.js?v=8" defer></script>
   <script>
     setTimeout(() => {
       const s = document.getElementById('splash-screen');
