@@ -1,4 +1,4 @@
-=== PROJECT DUMP: My_size | 2026-12-14 17:43:44 UTC ===
+=== PROJECT DUMP: My_size | 2026-12-14 17:44:13 UTC ===
 
 ========================================
 FILE: README.md (lines: 13)
@@ -647,7 +647,7 @@ FILE: index.html (lines: 148)
 
 
 ========================================
-FILE: js/app.js (lines: 260)
+FILE: js/app.js (lines: 250)
 ========================================
 (async function initApp() {
   const hideSplash = () => {
@@ -677,6 +677,7 @@ FILE: js/app.js (lines: 260)
   const resultsPanel = document.getElementById('results-panel');
   const pointerStatus = document.getElementById('pointer-status');
   const activeZoneBadge = document.getElementById('active-zone-badge');
+  const dirAutoTag = document.getElementById('dir-auto-tag');
   const instructionText = document.getElementById('instruction-text');
 
   const inputHeight = document.getElementById('input-height');
@@ -685,12 +686,43 @@ FILE: js/app.js (lines: 260)
 
   let selectedZone = null;
   let gender = 'F';
-  let direction = 'LR';
   let tapStage = 0;
+  let lastAppliedDir = null;
 
   setTimeout(hideSplash, 200);
 
-  // Проверка готовности параметров для разблокировки верхнего замеряльщика
+  const flashButton = () => {
+    btnTap.classList.remove('btn-flash');
+    void btnTap.offsetWidth; // перезапуск CSS-анимации
+    btnTap.classList.add('btn-flash');
+  };
+
+  const applyDirectionSVG = (dir) => {
+    if (!dir || dir === lastAppliedDir) return;
+    lastAppliedDir = dir;
+
+    const track = document.getElementById('guide-track');
+    const prog = document.getElementById('guide-progress');
+    const dot1 = document.getElementById('dot-1');
+    const dot3 = document.getElementById('dot-3');
+    const lbl1 = document.getElementById('label-1');
+    const lbl3 = document.getElementById('label-3');
+
+    if (dir === 'LR') {
+      dirAutoTag.innerText = 'Левый бок → Правый';
+      track.setAttribute('d', 'M 235,40 C 235,105 45,105 45,40');
+      prog.setAttribute('d', 'M 235,40 C 235,105 45,105 45,40');
+      dot1.setAttribute('cx', '235'); lbl1.setAttribute('x', '235');
+      dot3.setAttribute('cx', '45');  lbl3.setAttribute('x', '45');
+    } else {
+      dirAutoTag.innerText = 'Правый бок → Левый';
+      track.setAttribute('d', 'M 45,40 C 45,105 235,105 235,40');
+      prog.setAttribute('d', 'M 45,40 C 45,105 235,105 235,40');
+      dot1.setAttribute('cx', '45');  lbl1.setAttribute('x', '45');
+      dot3.setAttribute('cx', '235'); lbl3.setAttribute('x', '235');
+    }
+  };
+
   const checkReadyToMeasure = () => {
     const h = Number(inputHeight.value);
     const w = Number(inputWeight.value);
@@ -705,6 +737,7 @@ FILE: js/app.js (lines: 260)
     } else {
       measurerPanel.classList.add('locked');
       btnTap.disabled = true;
+      btnTap.className = 'btn btn-stage-0';
       btnTap.innerText = !validParams ? 'Укажите рост и вес ниже ↓' : 'Выберите зону замера ниже ↓';
       pointerStatus.innerText = 'Заполните параметры и выберите зону ниже';
     }
@@ -712,49 +745,25 @@ FILE: js/app.js (lines: 260)
 
   const resetTapUI = () => {
     tapStage = 0;
-    const startSide = direction === 'LR' ? 'левому боку' : 'правому боку';
-    const startLabel = direction === 'LR' ? 'Левый бок' : 'Правый бок';
-    btnTap.innerText = `Тап 1: Старт (${startLabel})`;
-    btnTap.className = 'btn btn-primary';
+    lastAppliedDir = null;
+    dirAutoTag.innerText = 'Авто-направление';
+    btnTap.innerText = 'Тап 1: Старт (приложено к боку)';
+    btnTap.className = 'btn btn-stage-0';
     document.getElementById('val-delta').innerText = '0°';
     document.getElementById('val-q1').innerText = '—';
     document.getElementById('val-q2').innerText = '—';
-    document.getElementById('dot-2').setAttribute('fill', '#94a3b8');
-    document.getElementById('dot-3').setAttribute('fill', '#94a3b8');
+    document.getElementById('dot-2').setAttribute('fill', '#cbd5e1');
+    document.getElementById('dot-3').setAttribute('fill', '#cbd5e1');
     document.getElementById('guide-progress').style.strokeDashoffset = 235;
 
     const zoneName = selectedZone ? sizeConfig.zones[selectedZone].name.toLowerCase() : 'телу';
     instructionText.innerHTML =
-      `Приложите <strong>верхний край</strong> к <strong>${startSide}</strong> по линии «${zoneName}» и нажмите «Тап 1».`;
+      `Приложите <strong>верхний край</strong> к любому боку по линии «${zoneName}» и нажмите «Тап 1».`;
   };
 
-  const applyDirectionUI = () => {
-    const track = document.getElementById('guide-track');
-    const prog = document.getElementById('guide-progress');
-    const dot1 = document.getElementById('dot-1');
-    const dot3 = document.getElementById('dot-3');
-    const lbl1 = document.getElementById('label-1');
-    const lbl3 = document.getElementById('label-3');
-
-    if (direction === 'LR') {
-      track.setAttribute('d', 'M 235,40 C 235,105 45,105 45,40');
-      prog.setAttribute('d', 'M 235,40 C 235,105 45,105 45,40');
-      dot1.setAttribute('cx', '235'); lbl1.setAttribute('x', '235'); lbl1.innerHTML = '1. Левый бок';
-      dot3.setAttribute('cx', '45');  lbl3.setAttribute('x', '45');  lbl3.innerHTML = '3. Правый бок';
-    } else {
-      track.setAttribute('d', 'M 45,40 C 45,105 235,105 235,40');
-      prog.setAttribute('d', 'M 45,40 C 45,105 235,105 235,40');
-      dot1.setAttribute('cx', '45');  lbl1.setAttribute('x', '45');  lbl1.innerHTML = '1. Правый бок';
-      dot3.setAttribute('cx', '235'); lbl3.setAttribute('x', '235'); lbl3.innerHTML = '3. Левый бок';
-    }
-    if (selectedZone && tapStage === 0) resetTapUI();
-  };
-
-  // Слушатели ввода роста и веса
   inputHeight.addEventListener('input', checkReadyToMeasure);
   inputWeight.addEventListener('input', checkReadyToMeasure);
 
-  // Выбор пола
   document.querySelectorAll('.gender-btn').forEach(btn => {
     btn.addEventListener('click', () => {
       document.querySelectorAll('.gender-btn').forEach(b => b.classList.remove('active'));
@@ -764,7 +773,6 @@ FILE: js/app.js (lines: 260)
     });
   });
 
-  // Выбор зоны замера
   document.querySelectorAll('.zone-btn').forEach(btn => {
     btn.addEventListener('click', () => {
       document.querySelectorAll('.zone-btn').forEach(b => b.classList.remove('active'));
@@ -776,32 +784,15 @@ FILE: js/app.js (lines: 260)
     });
   });
 
-  // Направление (Л->П / П->Л)
-  document.getElementById('dir-lr').addEventListener('click', () => {
-    if (tapStage !== 0) return;
-    direction = 'LR';
-    document.getElementById('dir-lr').classList.add('active');
-    document.getElementById('dir-rl').classList.remove('active');
-    applyDirectionUI();
-  });
-
-  document.getElementById('dir-rl').addEventListener('click', () => {
-    if (tapStage !== 0) return;
-    direction = 'RL';
-    document.getElementById('dir-rl').classList.add('active');
-    document.getElementById('dir-lr').classList.remove('active');
-    applyDirectionUI();
-  });
-
-  // 3-таповый замер
   btnTap.addEventListener('click', async () => {
     if (!selectedZone) return;
 
-    // Инициализируем датчики по первому клику (требование iOS/Safari)
     if (!engine.sensorsReady) {
       try {
         await engine.initSensors((data) => {
           if (data.step === 0) return;
+          if (data.detectedDir) applyDirectionSVG(data.detectedDir);
+
           document.getElementById('val-delta').innerText = data.currentArc + '°';
           if (data.step === 2) document.getElementById('val-q1').innerText = data.q1 + '°';
 
@@ -817,35 +808,36 @@ FILE: js/app.js (lines: 260)
       }
     }
 
-    const endSide = direction === 'LR' ? 'правому боку' : 'левому боку';
-    const endLabel = direction === 'LR' ? 'Правый бок' : 'Левый бок';
+    flashButton();
 
     if (tapStage === 0) {
       engine.tapStart();
       tapStage = 1;
-      btnTap.innerText = 'Тап 2: Центр (1/4)';
-      btnTap.className = 'btn btn-accent';
-      document.getElementById('dot-2').setAttribute('fill', '#0a7cff');
+      btnTap.innerText = 'Тап 2: Середина (1/4)';
+      btnTap.className = 'btn btn-stage-1';
+      document.getElementById('dot-2').setAttribute('fill', '#6366f1');
       instructionText.innerHTML = 'Ведите телефон до <strong>середины (центра)</strong> и нажмите «Тап 2».';
     } else if (tapStage === 1) {
       engine.tapMid();
       tapStage = 2;
       document.getElementById('val-q1').innerText = engine.q1Angle + '°';
-      btnTap.innerText = `Тап 3: Готово (${endLabel})`;
-      btnTap.className = 'btn btn-primary';
-      document.getElementById('dot-3').setAttribute('fill', '#0a7cff');
-      instructionText.innerHTML = `Продолжайте до <strong>${endSide}</strong> и нажмите «Тап 3: Готово».`;
+      btnTap.innerText = 'Тап 3: Готово (Второй бок)';
+      btnTap.className = 'btn btn-stage-2';
+      document.getElementById('dot-3').setAttribute('fill', '#10b981');
+      instructionText.innerHTML = 'Продолжайте вести до <strong>противоположного бока</strong> и нажмите «Тап 3».';
     } else {
       const h = Number(inputHeight.value);
       const w = Number(inputWeight.value);
-      engine.tapFinish(selectedZone, gender, h, w);
+      const res = engine.tapFinish(selectedZone, gender, h, w);
 
       document.getElementById('val-q2').innerText = engine.q2Angle + '°';
       tapStage = 0;
 
-      // Отмечаем кнопку зоны галочкой
       const zBtn = document.querySelector(`.zone-btn[data-zone="${selectedZone}"]`);
-      if (zBtn) zBtn.classList.add('done');
+      if (zBtn) {
+        zBtn.classList.add('done');
+        zBtn.innerText = `${sizeConfig.zones[selectedZone].name} · ${res.estimatedCm} см ✓`;
+      }
 
       renderResultsPanel();
       resetTapUI();
@@ -855,7 +847,6 @@ FILE: js/app.js (lines: 260)
   const renderResultsPanel = () => {
     resultsPanel.classList.remove('hidden');
 
-    // 1. Сетка всех снятых мерок
     const grid = document.getElementById('metrics-grid');
     grid.innerHTML = '';
     Object.entries(engine.measurements).forEach(([key, cm]) => {
@@ -868,28 +859,24 @@ FILE: js/app.js (lines: 260)
       `;
     });
 
-    // 2. Рекомендации по изделиям
     const recs = engine.getGarmentRecommendations(gender);
     const gBox = document.getElementById('garments-box');
     gBox.innerHTML = recs.map(r =>
       `<div class="garment-row"><strong>${r.title}:</strong> ${r.size}</div>`
     ).join('');
 
-    // Подготовка формы калибровки под последнюю измеренную зону
     if (engine.lastMeasurement) {
       document.getElementById('calib-zone-name').innerText =
         sizeConfig.zones[engine.lastMeasurement.zoneKey].name;
       document.getElementById('calib-msg').innerText = '';
     }
 
-    // Отправка во внешнюю витрину / Telegram
     window.parent.postMessage({
       type: 'MY_SIZE_RESULT',
       payload: { measurements: engine.measurements, recommendations: recs }
     }, '*');
   };
 
-  // Открытие и сохранение калибровки
   document.getElementById('btn-open-calib').addEventListener('click', () => {
     document.getElementById('calib-form').classList.toggle('hidden');
   });
@@ -905,9 +892,12 @@ FILE: js/app.js (lines: 260)
 
     if (res.ok) {
       document.getElementById('input-real-cm').value = '';
+      const zKey = engine.lastMeasurement.zoneKey;
+      const zBtn = document.querySelector(`.zone-btn[data-zone="${zKey}"]`);
+      if (zBtn) zBtn.innerText = `${sizeConfig.zones[zKey].name} · ${realCm} см ✓`;
       renderResultsPanel();
-      }
-});
+    }
+  });
 })();
 
 
