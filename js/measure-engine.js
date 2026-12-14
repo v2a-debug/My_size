@@ -5,8 +5,11 @@ class BodyMeasureEngine {
     this.startAlpha = null;
     this.currentAlpha = 0;
     this.currentBeta = 0;
-    this.maxBeta = -90;
-    this.minBeta = 90;
+    this.currentGamma = 0;
+    this.maxBeta = -180;
+    this.minBeta = 180;
+    this.maxGamma = -180;
+    this.minGamma = 180;
     this.samples = [];
   }
 
@@ -18,25 +21,34 @@ class BodyMeasureEngine {
       }
     }
 
-    window.addEventListener('deviceorientation', (event) => {
-      if (event.alpha === null) return;
-      this.currentAlpha = event.alpha;
-      this.currentBeta = event.beta;
+    const handleOrientation = (event) => {
+      if (event.alpha === null && event.beta === null && event.gamma === null) return;
+      
+      this.currentAlpha = event.alpha || 0;
+      this.currentBeta = event.beta || 0;
+      this.currentGamma = event.gamma || 0;
 
       if (this.isRecording) {
-        this.samples.push({ alpha: event.alpha, beta: event.beta, t: Date.now() });
-        if (event.beta > this.maxBeta) this.maxBeta = event.beta;
-        if (event.beta < this.minBeta) this.minBeta = event.beta;
+        this.samples.push({ alpha: this.currentAlpha, beta: this.currentBeta, gamma: this.currentGamma });
+        if (this.currentBeta > this.maxBeta) this.maxBeta = this.currentBeta;
+        if (this.currentBeta < this.minBeta) this.minBeta = this.currentBeta;
+        if (this.currentGamma > this.maxGamma) this.maxGamma = this.currentGamma;
+        if (this.currentGamma < this.minGamma) this.minGamma = this.currentGamma;
       }
 
       if (onUpdate) {
         onUpdate({
           alpha: Math.round(this.currentAlpha),
           beta: Math.round(this.currentBeta),
-          deltaAlpha: this.getDeltaAlpha()
+          gamma: Math.round(this.currentGamma),
+          deltaAlpha: this.getDeltaAlpha(),
+          liveCurve: this.getLiveCurve()
         });
       }
-    });
+    };
+
+    window.addEventListener('deviceorientationabsolute', handleOrientation, true);
+    window.addEventListener('deviceorientation', handleOrientation, true);
   }
 
   getDeltaAlpha() {
@@ -46,10 +58,19 @@ class BodyMeasureEngine {
     return Math.round(diff);
   }
 
+  getLiveCurve() {
+    if (!this.isRecording) return 0;
+    const dBeta = Math.abs(this.maxBeta - this.minBeta);
+    const dGamma = Math.abs(this.maxGamma - this.minGamma);
+    return Math.round(Math.max(dBeta, dGamma));
+  }
+
   startSweep() {
     this.startAlpha = this.currentAlpha;
     this.maxBeta = this.currentBeta;
     this.minBeta = this.currentBeta;
+    this.maxGamma = this.currentGamma;
+    this.minGamma = this.currentGamma;
     this.samples = [];
     this.isRecording = true;
   }
@@ -58,7 +79,7 @@ class BodyMeasureEngine {
     this.isRecording = false;
     const cal = this.config.calibration;
     const sweepAngle = this.getDeltaAlpha();
-    const profileCurve = Math.abs(this.maxBeta - this.minBeta);
+    const profileCurve = this.getLiveCurve();
 
     const heightM = heightCm / 100;
     const bmi = weightKg / (heightM * heightM);
@@ -71,7 +92,7 @@ class BodyMeasureEngine {
 
     return {
       sweepAngle,
-      profileCurve: Math.round(profileCurve),
+      profileCurve,
       estimatedBust,
       recommendedSize: this.mapToSize(estimatedBust)
     };
