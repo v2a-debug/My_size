@@ -1,4 +1,4 @@
-=== PROJECT DUMP: My_size | 2026-12-14 16:15:33 UTC ===
+=== PROJECT DUMP: My_size | 2026-12-14 16:24:24 UTC ===
 
 ========================================
 FILE: README.md (lines: 13)
@@ -217,7 +217,7 @@ FILE: data/size-chart.json (lines: 17)
 
 
 ========================================
-FILE: index.html (lines: 127)
+FILE: index.html (lines: 130)
 ========================================
 <!DOCTYPE html>
 <html lang="ru">
@@ -225,7 +225,6 @@ FILE: index.html (lines: 127)
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>My_size — Умный подбор размера</title>
-  <!-- Критические стили заставки прямо в head, чтобы экран не мигал белым -->
   <style>
     body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #f6f7f9; }
     #splash-screen {
@@ -241,13 +240,8 @@ FILE: index.html (lines: 127)
     }
     .splash-title { font-size: 18px; font-weight: 600; color: #111; margin-bottom: 6px; }
     .splash-sub { font-size: 13px; color: #6e7681; margin-bottom: 20px; }
-    .splash-loader {
-      width: 120px; height: 3px; background: #eaeef2; border-radius: 3px; overflow: hidden;
-    }
-    .splash-bar {
-      width: 45%; height: 100%; background: #0a7cff; border-radius: 3px;
-      animation: slide 1s infinite ease-in-out;
-    }
+    .splash-loader { width: 120px; height: 3px; background: #eaeef2; border-radius: 3px; overflow: hidden; }
+    .splash-bar { width: 45%; height: 100%; background: #0a7cff; border-radius: 3px; animation: slide 1s infinite ease-in-out; }
     @keyframes slide { 0% { transform: translateX(-100%); } 100% { transform: translateX(250%); } }
   </style>
   <link rel="stylesheet" href="css/style.css" />
@@ -260,6 +254,13 @@ FILE: index.html (lines: 127)
     <div class="splash-title">Умная примерочная</div>
     <div class="splash-sub">Подготовка датчиков без камеры...</div>
     <div class="splash-loader"><div class="splash-bar"></div></div>
+  </div>
+
+  <!-- Прицельный маркер верхнего края телефона (показывается только на шаге замера) -->
+  <div class="phone-pointer hidden" id="phone-pointer">
+    <div class="pointer-arrow">▲</div>
+    <div class="pointer-line"></div>
+    <div class="pointer-text">Приложите верхним краем телефона к телу</div>
   </div>
 
   <main class="container">
@@ -281,48 +282,46 @@ FILE: index.html (lines: 127)
       <button class="btn btn-primary" id="btn-permission">Активировать датчики</button>
     </section>
 
-    <!-- Шаг 2: Замер -->
+    <!-- Шаг 2: Замер от левого бока до правого (180°) -->
     <section class="card hidden" id="step-measure">
-      <h2>2. Замер контура</h2>
+      <h2>2. Замер от бока до бока</h2>
       <p class="instruction" id="instruction-text">
-        Приложите телефон боковой гранью к центру грудины (между грудью) и нажмите «Старт».
+        Держите телефон экраном вверх. Приложите <strong>верхний край</strong> к <strong>левому боку</strong> (под подмышкой) и нажмите «Старт».
       </p>
 
-            <!-- Визуальный SVG-гид (вид сверху) -->
+      <!-- Визуальный SVG-гид (полная передняя дуга 180°) -->
       <div class="svg-guide-box">
-        <svg viewBox="0 0 260 150" class="guide-svg" aria-label="Схема замера">
-          <!-- Схематичный контур (вид сверху) -->
-          <path d="M 40,120 C 40,55 85,45 130,45 C 175,45 220,55 220,120" fill="none" stroke="#d0d7de" stroke-width="3" stroke-linecap="round" />
+        <svg viewBox="0 0 280 145" class="guide-svg" aria-label="Схема замера от левого бока до правого">
+          <!-- Схематичный контур торса сверху -->
+          <path d="M 45,105 C 45,40 235,40 235,105" fill="none" stroke="#e2e8f0" stroke-width="8" stroke-linecap="round" />
           
-          <!-- Направляющая дуга от центра (130,45) к боковому шву (212,95) -->
-          <path id="guide-track" d="M 130,45 C 170,45 202,60 212,95" fill="none" stroke="#e2e8f0" stroke-width="6" stroke-linecap="round" />
-          
-          <!-- Живая полоса прогресса (заполняется при движении телефона) -->
-          <path id="guide-progress" d="M 130,45 C 170,45 202,60 212,95" fill="none" stroke="#0a7cff" stroke-width="6" stroke-linecap="round" stroke-dasharray="105" stroke-dashoffset="105" />
+          <!-- Живая полоса прогресса (от 0° до 180°) -->
+          <path id="guide-progress" d="M 45,105 C 45,40 235,40 235,105" fill="none" stroke="#0a7cff" stroke-width="8" stroke-linecap="round" stroke-dasharray="235" stroke-dashoffset="235" />
 
-          <!-- Анимированная подсказка (бегущая точка) -->
-          <circle r="5" fill="#0a7cff" class="guide-pulse">
-            <animateMotion dur="2.2s" repeatCount="indefinite" path="M 130,45 C 170,45 202,60 212,95" />
+          <!-- Анимированная подсказка -->
+          <circle r="5" fill="#0a7cff">
+            <animateMotion dur="2.6s" repeatCount="indefinite" path="M 45,105 C 45,40 235,40 235,105" />
           </circle>
 
-          <!-- Точка 1: Старт (центр) -->
-          <circle cx="130" cy="45" r="6" fill="#111111" />
-          <text x="130" y="28" text-anchor="middle" class="svg-label">1. Центр (Старт)</text>
+          <!-- Точка 1: Старт (Левый бок) -->
+          <circle cx="45" cy="105" r="6" fill="#111111" />
+          <text x="45" y="128" text-anchor="middle" class="svg-label">1. Левый бок</text>
 
-          <!-- Точка 2: Финиш (бок) -->
-          <circle cx="212" cy="95" r="6" fill="#0a7cff" />
-          <text x="212" y="118" text-anchor="middle" class="svg-label">2. Бок (~90°)</text>
+          <!-- Центр (ориентир) -->
+          <text x="140" y="34" text-anchor="middle" class="svg-label">Грудь (спереди)</text>
+
+          <!-- Точка 2: Финиш (Правый бок) -->
+          <circle cx="235" cy="105" r="6" fill="#0a7cff" />
+          <text x="235" y="128" text-anchor="middle" class="svg-label">2. Правый бок</text>
         </svg>
       </div>
 
-
-      <button class="btn btn-primary" id="btn-start">Старт замера</button>
-      <button class="btn btn-accent hidden" id="btn-stop">Зафиксировать точку (боковой шов)</button>
+      <button class="btn btn-primary" id="btn-start">Старт (приложено к левому боку)</button>
+      <button class="btn btn-accent hidden" id="btn-stop">Готово (дошла до правого бока)</button>
 
       <div class="telemetry" id="telemetry-box">
-        <div>Угол поворота (α): <strong id="val-alpha">0°</strong></div>
-        <div>Наклон профиля (β): <strong id="val-beta">0°</strong></div>
-        <div>Пройденная дуга: <strong id="val-delta">0°</strong></div>
+        <div>Пройденная дуга: <strong id="val-delta">0°</strong> (цель ~180°)</div>
+        <div>Изгиб профиля: <strong id="val-beta">0°</strong></div>
       </div>
     </section>
 
@@ -336,14 +335,18 @@ FILE: index.html (lines: 127)
   </main>
 
   <footer class="footer">
-    <span>My_size v1.1</span> · <a href="?dump=1" id="link-dump">Дамп кода</a>
+    <span>My_size v1.2</span>
   </footer>
 
-  <!-- Асинхронная загрузка скриптов, чтобы не тормозить рендер -->
-  <script src="https://telegram.org/js/telegram-web-app.js" defer></script>
+  <script src="https://telegram.org" defer></script>
   <script src="js/measure-engine.js" defer></script>
   <script src="js/app.js" defer></script>
-  <script src="js/dumper.js" defer></script>
+  <script>
+    setTimeout(() => {
+      const s = document.getElementById('splash-screen');
+      if (s) s.classList.add('fade-out');
+    }, 800);
+  </script>
 </body>
 </html>
 
