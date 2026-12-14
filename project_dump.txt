@@ -1,4 +1,4 @@
-=== PROJECT DUMP: My_size | 2026-12-14 16:29:23 UTC ===
+=== PROJECT DUMP: My_size | 2026-12-14 16:30:16 UTC ===
 
 ========================================
 FILE: README.md (lines: 13)
@@ -256,7 +256,7 @@ FILE: data/size-chart.json (lines: 17)
 
 
 ========================================
-FILE: index.html (lines: 130)
+FILE: index.html (lines: 129)
 ========================================
 <!DOCTYPE html>
 <html lang="ru">
@@ -377,7 +377,6 @@ FILE: index.html (lines: 130)
     <span>My_size v1.2</span>
   </footer>
 
-  <script src="https://telegram.org" defer></script>
   <script src="js/measure-engine.js" defer></script>
   <script src="js/app.js" defer></script>
   <script>
