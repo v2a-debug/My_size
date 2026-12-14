@@ -7,17 +7,16 @@ class BodyMeasureEngine {
     this.smoothBeta = null;
     this.prevAlpha = null;
     this.accumulatedAngle = 0;
+    this.signedAngle = 0;
+    this.detectedDir = null; // Автоопределение: 'LR' или 'RL'
 
     this.q1Angle = 0;
     this.q2Angle = 0;
     this.maxBeta = -180;
     this.minBeta = 180;
 
-    // Хранилище замеров текущей сессии: { bust: 92, underbust: 76, waist: 68, hips: 96 }
     this.measurements = {};
     this.lastMeasurement = null;
-
-    // Персональные поправки пользователя из localStorage
     this.userOffsets = JSON.parse(localStorage.getItem('my_size_offsets') || '{}');
   }
 
@@ -53,6 +52,13 @@ class BodyMeasureEngine {
 
       if (this.step === 1 || this.step === 2) {
         this.accumulatedAngle += Math.abs(stepDiff);
+        this.signedAngle += stepDiff;
+
+        // Автоопределение направления при отклонении более чем на 6 градусов
+        if (!this.detectedDir && Math.abs(this.signedAngle) >= 6) {
+          this.detectedDir = this.signedAngle > 0 ? 'LR' : 'RL';
+        }
+
         if (this.smoothBeta > this.maxBeta) this.maxBeta = this.smoothBeta;
         if (this.smoothBeta < this.minBeta) this.minBeta = this.smoothBeta;
       }
@@ -61,6 +67,7 @@ class BodyMeasureEngine {
         onUpdate({
           step: this.step,
           currentArc: Math.round(this.accumulatedAngle),
+          detectedDir: this.detectedDir,
           q1: Math.round(this.q1Angle),
           q2: Math.round(this.q2Angle)
         });
@@ -73,11 +80,14 @@ class BodyMeasureEngine {
   tapStart() {
     this.step = 1;
     this.accumulatedAngle = 0;
+    this.signedAngle = 0;
+    this.detectedDir = null;
     this.q1Angle = 0;
     this.q2Angle = 0;
     this.maxBeta = this.smoothBeta || 0;
     this.minBeta = this.smoothBeta || 0;
   }
+
 
   tapMid() {
     this.q1Angle = Math.round(this.accumulatedAngle);
