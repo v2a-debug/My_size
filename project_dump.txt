@@ -1,4 +1,4 @@
-=== PROJECT DUMP: My_size | 2026-12-14 18:04:06 UTC ===
+=== PROJECT DUMP: My_size | 2026-12-14 18:04:52 UTC ===
 
 ========================================
 FILE: README.md (lines: 13)
@@ -656,7 +656,7 @@ FILE: index.html (lines: 157)
 
 
 ========================================
-FILE: js/app.js (lines: 257)
+FILE: js/app.js (lines: 274)
 ========================================
 (async function initApp() {
   const hideSplash = () => {
@@ -711,7 +711,8 @@ FILE: js/app.js (lines: 257)
     lastAppliedDir = dir;
 
     const track = document.getElementById('guide-track');
-    const prog = document.getElementById('guide-progress');
+    const progQ1 = document.getElementById('guide-progress-q1');
+    const progQ2 = document.getElementById('guide-progress-q2');
     const dot1 = document.getElementById('dot-1');
     const dot3 = document.getElementById('dot-3');
     const lbl1 = document.getElementById('label-1');
@@ -720,19 +721,20 @@ FILE: js/app.js (lines: 257)
     if (dir === 'LR') {
       dirAutoTag.innerText = 'Левый бок → Правый';
       track.setAttribute('d', 'M 235,40 C 235,105 45,105 45,40');
-      prog.setAttribute('d', 'M 235,40 C 235,105 45,105 45,40');
+      progQ1.setAttribute('d', 'M 235,40 C 235,72 190,89 140,89');
+      progQ2.setAttribute('d', 'M 140,89 C 90,89 45,72 45,40');
       dot1.setAttribute('cx', '235'); lbl1.setAttribute('x', '235');
       dot3.setAttribute('cx', '45');  lbl3.setAttribute('x', '45');
     } else {
       dirAutoTag.innerText = 'Правый бок → Левый';
       track.setAttribute('d', 'M 45,40 C 45,105 235,105 235,40');
-      prog.setAttribute('d', 'M 45,40 C 45,105 235,105 235,40');
+      progQ1.setAttribute('d', 'M 45,40 C 45,72 90,89 140,89');
+      progQ2.setAttribute('d', 'M 140,89 C 190,89 235,72 235,40');
       dot1.setAttribute('cx', '45');  lbl1.setAttribute('x', '45');
       dot3.setAttribute('cx', '235'); lbl3.setAttribute('x', '235');
     }
   };
 
-  // Разворачиваем верхний замеряльщик только когда введены рост, вес и выбрана зона
   const checkReadyToMeasure = (shouldScroll = false) => {
     const h = Number(inputHeight.value);
     const w = Number(inputWeight.value);
@@ -763,7 +765,11 @@ FILE: js/app.js (lines: 257)
     document.getElementById('val-q2').innerText = '—';
     document.getElementById('dot-2').setAttribute('fill', '#cbd5e1');
     document.getElementById('dot-3').setAttribute('fill', '#cbd5e1');
-    document.getElementById('guide-progress').style.strokeDashoffset = 235;
+
+    const progQ1 = document.getElementById('guide-progress-q1');
+    const progQ2 = document.getElementById('guide-progress-q2');
+    if (progQ1) progQ1.style.strokeDashoffset = 118;
+    if (progQ2) progQ2.style.strokeDashoffset = 118;
 
     const zoneName = selectedZone ? sizeConfig.zones[selectedZone].name.toLowerCase() : 'телу';
     instructionText.innerHTML =
@@ -810,12 +816,20 @@ FILE: js/app.js (lines: 257)
           if (data.detectedDir) applyDirectionSVG(data.detectedDir);
 
           document.getElementById('val-delta').innerText = data.currentArc + '°';
-          if (data.step === 2) document.getElementById('val-q1').innerText = data.q1 + '°';
 
-          const progressEl = document.getElementById('guide-progress');
-          if (progressEl) {
-            const ratio = Math.min(data.currentArc / 180, 1);
-            progressEl.style.strokeDashoffset = 235 * (1 - ratio);
+          const progQ1 = document.getElementById('guide-progress-q1');
+          const progQ2 = document.getElementById('guide-progress-q2');
+
+          if (data.step === 1 && progQ1) {
+            // 1-я четверть (индиго): упирается ровно в точку середины (118) и не перескакивает её
+            const ratio1 = Math.min(data.currentArc / 95, 1);
+            progQ1.style.strokeDashoffset = 118 * (1 - ratio1);
+          } else if (data.step === 2 && progQ2) {
+            // 2-я четверть (изумрудная): идет от середины до противоположного бока
+            document.getElementById('val-q1').innerText = data.q1 + '°';
+            const arc2 = Math.max(0, data.currentArc - data.q1);
+            const ratio2 = Math.min(arc2 / 95, 1);
+            progQ2.style.strokeDashoffset = 118 * (1 - ratio2);
           }
         });
       } catch (err) {
@@ -836,6 +850,10 @@ FILE: js/app.js (lines: 257)
     } else if (tapStage === 1) {
       engine.tapMid();
       tapStage = 2;
+      // Фиксируем полную заливку первой половины дуги
+      const progQ1 = document.getElementById('guide-progress-q1');
+      if (progQ1) progQ1.style.strokeDashoffset = 0;
+
       document.getElementById('val-q1').innerText = engine.q1Angle + '°';
       btnTap.innerText = 'Тап 3: Готово (Второй бок)';
       btnTap.className = 'btn btn-stage-2';
@@ -905,15 +923,14 @@ FILE: js/app.js (lines: 257)
     const res = engine.submitCalibration(realCm);
     msgEl.style.color = res.ok ? '#059669' : '#dc2626';
     msgEl.innerText = res.msg;
-
-    if (res.ok) {
-      document.getElementById('input-real-cm').value = '';
-      const zKey = engine.lastMeasurement.zoneKey;
-      const zBtn = document.querySelector(`.zone-btn[data-zone="${zKey}"]`);
-      if (zBtn) zBtn.innerText = `${sizeConfig.zones[zKey].name} · ${realCm} см ✓`;
-      renderResultsPanel();
-    }
-  });
+   if (res.ok) {
+ document.getElementById('input-real-cm').value = '';
+    const zKey = engine.lastMeasurement.zoneKey;
+    const zBtn = document.querySelector(.zone-btn[data-zone="${zKey}"]);
+    if (zBtn) zBtn.innerText = ${sizeConfig.zones[zKey].name} · ${realCm} см ✓;
+  renderResultsPanel();
+}
+});
 })();
 
 
