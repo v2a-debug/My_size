@@ -1,6 +1,25 @@
 (async function initApp() {
-  const response = await fetch('data/size-chart.json');
-  const sizeConfig = await response.json();
+  const hideSplash = () => {
+    const splash = document.getElementById('splash-screen');
+    if (splash) splash.classList.add('fade-out');
+  };
+
+  if (window.Telegram && window.Telegram.WebApp) {
+    window.Telegram.WebApp.ready();
+    window.Telegram.WebApp.expand();
+  }
+
+  let sizeConfig;
+  try {
+    const response = await fetch('data/size-chart.json?v=' + Date.now());
+    if (!response.ok) throw new Error('HTTP ' + response.status);
+    sizeConfig = await response.json();
+  } catch (e) {
+    hideSplash();
+    alert('Не удалось загрузить файл размерной сетки (data/size-chart.json). Проверьте его наличие в репозитории.');
+    return;
+  }
+
   const engine = new BodyMeasureEngine(sizeConfig);
 
   const stepIntro = document.getElementById('step-intro');
@@ -12,10 +31,7 @@
   const btnStop = document.getElementById('btn-stop');
   const btnReset = document.getElementById('btn-reset');
 
-  if (window.Telegram && window.Telegram.WebApp) {
-    window.Telegram.WebApp.ready();
-    window.Telegram.WebApp.expand();
-  }
+  setTimeout(hideSplash, 200);
 
   btnPerm.addEventListener('click', async () => {
     try {
@@ -51,10 +67,8 @@
     document.getElementById('result-details').innerText =
       `Расчетный обхват: ~${res.estimatedBust} см (дуга: ${res.sweepAngle}°, профиль: ${res.profileCurve}°)`;
 
-    // Передача во внешнее окно (если встроено через iframe)
     window.parent.postMessage({ type: 'MY_SIZE_RESULT', payload: res }, '*');
 
-    // Интеграция с Telegram Mini App
     if (window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initData) {
       const tg = window.Telegram.WebApp;
       tg.MainButton.setText('Выбрать размер ' + res.recommendedSize);
