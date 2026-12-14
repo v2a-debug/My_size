@@ -16,7 +16,7 @@
     sizeConfig = await response.json();
   } catch (e) {
     hideSplash();
-    alert('Не удалось загрузить файл размерной сетки (data/size-chart.json). Проверьте его наличие в репозитории.');
+    alert('Ошибка загрузки data/size-chart.json');
     return;
   }
 
@@ -25,6 +25,7 @@
   const stepIntro = document.getElementById('step-intro');
   const stepMeasure = document.getElementById('step-measure');
   const stepResult = document.getElementById('step-result');
+  const phonePointer = document.getElementById('phone-pointer');
 
   const btnPerm = document.getElementById('btn-permission');
   const btnStart = document.getElementById('btn-start');
@@ -36,32 +37,31 @@
   btnPerm.addEventListener('click', async () => {
     try {
       await engine.initSensors((data) => {
-        document.getElementById('val-alpha').innerText = data.alpha + '°';
-        document.getElementById('val-beta').innerText = data.beta + '°';
         document.getElementById('val-delta').innerText = data.deltaAlpha + '°';
+        document.getElementById('val-beta').innerText = Math.round(data.beta) + '°';
 
-        // Обновление SVG-дуги прогресса (от 0° до 90°)
+        // Обновление SVG-дуги прогресса (от 0° до 180°)
         const progressEl = document.getElementById('guide-progress');
         if (progressEl && engine.isRecording) {
-          const maxLen = 105;
-          const ratio = Math.min(data.deltaAlpha / 90, 1);
+          const maxLen = 235;
+          const ratio = Math.min(data.deltaAlpha / 180, 1);
           progressEl.style.strokeDashoffset = maxLen * (1 - ratio);
         }
       });
       stepIntro.classList.add('hidden');
       stepMeasure.classList.remove('hidden');
+      phonePointer.classList.remove('hidden');
     } catch (err) {
       alert(err.message);
     }
   });
 
-
   btnStart.addEventListener('click', () => {
     engine.startSweep();
     btnStart.classList.add('hidden');
     btnStop.classList.remove('hidden');
-    document.getElementById('instruction-text').innerText =
-      'Плавно ведите телефон по телу вбок до подмышки (поворот ~90°) и нажмите кнопку ниже.';
+    document.getElementById('instruction-text').innerHTML =
+      'Плавно ведите <strong>верхним краем</strong> телефона по линии груди к <strong>правому боку</strong> (пока синяя дуга не дойдет до конца).';
   });
 
   btnStop.addEventListener('click', () => {
@@ -70,11 +70,12 @@
     const res = engine.stopSweep(h, w);
 
     stepMeasure.classList.add('hidden');
+    phonePointer.classList.add('hidden');
     stepResult.classList.remove('hidden');
 
     document.getElementById('result-size').innerText = res.recommendedSize;
     document.getElementById('result-details').innerText =
-      `Расчетный обхват: ~${res.estimatedBust} см (дуга: ${res.sweepAngle}°, профиль: ${res.profileCurve}°)`;
+      `Расчетный обхват груди: ~${res.estimatedBust} см (дуга: ${res.sweepAngle}°, изгиб: ${res.profileCurve}°)`;
 
     window.parent.postMessage({ type: 'MY_SIZE_RESULT', payload: res }, '*');
 
@@ -89,12 +90,12 @@
   btnReset.addEventListener('click', () => {
     stepResult.classList.add('hidden');
     stepMeasure.classList.remove('hidden');
+    phonePointer.classList.remove('hidden');
     btnStop.classList.add('hidden');
     btnStart.classList.remove('hidden');
     const progressEl = document.getElementById('guide-progress');
-    if (progressEl) progressEl.style.strokeDashoffset = 105;
-    document.getElementById('instruction-text').innerText =
-      'Приложите телефон боковой гранью к центру грудины (между грудью) и нажмите «Старт».';
+    if (progressEl) progressEl.style.strokeDashoffset = 235;
+    document.getElementById('instruction-text').innerHTML =
+      'Держите телефон экраном вверх. Приложите <strong>верхний край</strong> к <strong>левому боку</strong> (под подмышкой) и нажмите «Старт».';
   });
-
 })();
