@@ -1,4 +1,4 @@
-=== PROJECT DUMP: My_size | 2026-12-14 18:10:32 UTC ===
+=== PROJECT DUMP: My_size | 2026-12-14 18:14:53 UTC ===
 
 ========================================
 FILE: README.md (lines: 13)
@@ -656,7 +656,7 @@ FILE: index.html (lines: 157)
 
 
 ========================================
-FILE: js/app.js (lines: 274)
+FILE: js/app.js (lines: 276)
 ========================================
 (async function initApp() {
   const hideSplash = () => {
@@ -923,15 +923,17 @@ FILE: js/app.js (lines: 274)
     const res = engine.submitCalibration(realCm);
     msgEl.style.color = res.ok ? '#059669' : '#dc2626';
     msgEl.innerText = res.msg;
-   if (res.ok) {
- document.getElementById('input-real-cm').value = '';
-    const zKey = engine.lastMeasurement.zoneKey;
-    const zBtn = document.querySelector(.zone-btn[data-zone="${zKey}"]);
-    if (zBtn) zBtn.innerText = ${sizeConfig.zones[zKey].name} · ${realCm} см ✓;
-  renderResultsPanel();
-}
-});
+
+    if (res.ok) {
+      document.getElementById('input-real-cm').value = '';
+      const zKey = engine.lastMeasurement.zoneKey;
+      const zBtn = document.querySelector(`.zone-btn[data-zone="${zKey}"]`);
+      if (zBtn) zBtn.innerText = `${sizeConfig.zones[zKey].name} · ${realCm} см ✓`;
+      renderResultsPanel();
+    }
+  });
 })();
+
 
 
 ========================================
