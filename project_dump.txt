@@ -1,4 +1,4 @@
-=== PROJECT DUMP: My_size | 2026-12-14 18:15:59 UTC ===
+=== PROJECT DUMP: My_size | 2026-12-14 18:16:26 UTC ===
 
 ========================================
 FILE: README.md (lines: 13)
@@ -656,7 +656,7 @@ FILE: index.html (lines: 157)
 
 
 ========================================
-FILE: js/app.js (lines: 276)
+FILE: js/app.js (lines: 277)
 ========================================
 (async function initApp() {
   const hideSplash = () => {
@@ -738,7 +738,8 @@ FILE: js/app.js (lines: 276)
   const checkReadyToMeasure = (shouldScroll = false) => {
     const h = Number(inputHeight.value);
     const w = Number(inputWeight.value);
-    const validParams = h >= 130 && h <= 220 && w >= 35 && w <= 200;
+    const validParams = h >= 100 && h <= 250 && w >= 30 && w <= 250;
+
 
     if (validParams && selectedZone) {
       measurerPanel.classList.remove('hidden');
