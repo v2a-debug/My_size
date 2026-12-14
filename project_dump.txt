@@ -1,4 +1,4 @@
-=== PROJECT DUMP: My_size | 2026-12-14 16:46:04 UTC ===
+=== PROJECT DUMP: My_size | 2026-12-14 16:46:49 UTC ===
 
 ========================================
 FILE: README.md (lines: 13)
@@ -536,59 +536,64 @@ FILE: js/app.js (lines: 102)
 
 
 ========================================
-FILE: js/measure-engine.js (lines: 108)
+FILE: js/measure-engine.js (lines: 130)
 ========================================
 class BodyMeasureEngine {
   constructor(config) {
     this.config = config;
     this.isRecording = false;
+    this.startTime = 0;
     this.startAlpha = null;
     this.currentAlpha = 0;
     this.currentBeta = 0;
-    this.currentGamma = 0;
     this.maxBeta = -180;
     this.minBeta = 180;
-    this.maxGamma = -180;
-    this.minGamma = 180;
-    this.samples = [];
+    this.accelMagnitudes = [];
+    this.lastSweepData = null;
   }
 
   async initSensors(onUpdate) {
     if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
       const response = await DeviceOrientationEvent.requestPermission();
       if (response !== 'granted') {
-        throw new Error('Доступ к датчикам отклонен. Разрешите доступ в настройках браузера.');
+        throw new Error('Доступ к датчикам отклонен.');
       }
+    }
+    if (typeof DeviceMotionEvent !== 'undefined' && typeof DeviceMotionEvent.requestPermission === 'function') {
+      await DeviceMotionEvent.requestPermission();
     }
 
     const handleOrientation = (event) => {
-      if (event.alpha === null && event.beta === null && event.gamma === null) return;
-      
+      if (event.alpha === null && event.beta === null) return;
       this.currentAlpha = event.alpha || 0;
       this.currentBeta = event.beta || 0;
-      this.currentGamma = event.gamma || 0;
 
       if (this.isRecording) {
-        this.samples.push({ alpha: this.currentAlpha, beta: this.currentBeta, gamma: this.currentGamma });
         if (this.currentBeta > this.maxBeta) this.maxBeta = this.currentBeta;
         if (this.currentBeta < this.minBeta) this.minBeta = this.currentBeta;
-        if (this.currentGamma > this.maxGamma) this.maxGamma = this.currentGamma;
-        if (this.currentGamma < this.minGamma) this.minGamma = this.currentGamma;
       }
 
       if (onUpdate) {
         onUpdate({
           alpha: Math.round(this.currentAlpha),
           beta: Math.round(this.currentBeta),
-          gamma: Math.round(this.currentGamma),
           deltaAlpha: this.getDeltaAlpha(),
           liveCurve: this.getLiveCurve()
         });
       }
     };
 
+    const handleMotion = (event) => {
+      if (!this.isRecording) return;
+      const acc = event.acceleration || event.accelerationIncludingGravity;
+      if (!acc || acc.x === null) return;
+      const mag = Math.sqrt((acc.x || 0) ** 2 + (acc.y || 0) ** 2);
+      this.accelMagnitudes.push(mag);
+    };
+
     window.addEventListener('deviceorientationabsolute', handleOrientation, true);
     window.addEventListener('deviceorientation', handleOrientation, true);
+    window.addEventListener('devicemotion', handleMotion, true);
   }
 
   getDeltaAlpha() {
@@ -600,39 +605,56 @@ class BodyMeasureEngine {
 
   getLiveCurve() {
     if (!this.isRecording) return 0;
-    const dBeta = Math.abs(this.maxBeta - this.minBeta);
-    const dGamma = Math.abs(this.maxGamma - this.minGamma);
-    return Math.round(Math.max(dBeta, dGamma));
+    return Math.round(Math.abs(this.maxBeta - this.minBeta));
   }
 
   startSweep() {
+    this.startTime = performance.now();
     this.startAlpha = this.currentAlpha;
     this.maxBeta = this.currentBeta;
     this.minBeta = this.currentBeta;
-    this.maxGamma = this.currentGamma;
-    this.minGamma = this.currentGamma;
-    this.samples = [];
+    this.accelMagnitudes = [];
     this.isRecording = true;
   }
 
   stopSweep(heightCm, weightKg) {
     this.isRecording = false;
-    const cal = this.config.calibration;
-    const sweepAngle = this.getDeltaAlpha();
+    const durationSec = Math.max((performance.now() - this.startTime) / 1000, 0.5);
+    const sweepAngle = Math.max(this.getDeltaAlpha(), 30);
     const profileCurve = this.getLiveCurve();
+
+    let avgDynAccel = 0;
+    if (this.accelMagnitudes.length > 2) {
+      const mean = this.accelMagnitudes.reduce((a, b) => a + b, 0) / this.accelMagnitudes.length;
+      avgDynAccel = this.accelMagnitudes.reduce((a, b) => a + Math.abs(b - mean), 0) / this.accelMagnitudes.length;
+    }
+
+    this.lastSweepData = { durationSec, sweepAngle, profileCurve, avgDynAccel };
+    return this.calculateResult(heightCm, weightKg);
+  }
+
+  calculateResult(heightCm, weightKg) {
+    if (!this.lastSweepData) return null;
+    const { durationSec, sweepAngle, profileCurve, avgDynAccel } = this.lastSweepData;
+    const cal = this.config.calibration;
+
+    const estimatedSpeed = cal.baseHandSpeedCmPerSec + (avgDynAccel * cal.accelWeight);
+    const halfArcCm = (estimatedSpeed * durationSec) * (180 / sweepAngle);
+    const sensorFullBust = halfArcCm * 2;
 
     const heightM = heightCm / 100;
     const bmi = weightKg / (heightM * heightM);
-    const baseChest = (heightCm * cal.heightFactor) + (bmi - cal.bmiBase) * cal.bmiFactor;
+    const anthroBust = (heightCm * 0.52) + (bmi - 22) * 1.8;
 
-    const curveDelta = (profileCurve - 12) * 0.45;
-    const arcCorrection = sweepAngle > 40 ? (sweepAngle - 180) * 0.05 : 0;
-
-    const estimatedBust = Math.round(baseChest + curveDelta + arcCorrection);
+    const blend = cal.anthropometryBlend;
+    const estimatedBust = Math.round(sensorFullBust * (1 - blend) + anthroBust * blend);
 
     return {
+      heightCm,
+      weightKg,
       sweepAngle,
       profileCurve,
+      halfArcCm: Math.round(halfArcCm),
       estimatedBust,
       recommendedSize: this.mapToSize(estimatedBust)
     };
