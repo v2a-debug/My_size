@@ -1,0 +1,141 @@
+:root {
+  --bg-color: var(--tg-theme-bg-color, #f6f7f9);
+  --card-bg: var(--tg-theme-secondary-bg-color, #ffffff);
+  --text-main: var(--tg-theme-text-color, #1a1a1a);
+  --text-muted: var(--tg-theme-hint-color, #6e7681);
+  --primary: var(--tg-theme-button-color, #111111);
+  --primary-text: var(--tg-theme-button-text-color, #ffffff);
+  --accent: #0a7cff;
+  --radius: 16px;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  background-color: var(--bg-color);
+  color: var(--text-main);
+  padding: 16px;
+  line-height: 1.45;
+}
+
+.container {
+  max-width: 420px;
+  margin: 0 auto;
+}
+
+.card {
+  background: var(--card-bg);
+  border-radius: var(--radius);
+  padding: 20px;
+  margin-bottom: 16px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+}
+
+.hidden {
+  display: none !important;
+}
+
+h2 {
+  font-size: 18px;
+  margin-bottom: 8px;
+}
+
+.subtitle, .instruction {
+  font-size: 14px;
+  color: var(--text-muted);
+  margin-bottom: 16px;
+}
+
+.field {
+  display: block;
+  margin-bottom: 12px;
+}
+
+.field span {
+  display: block;
+  font-size: 13px;
+  color: var(--text-muted);
+  margin-bottom: 4px;
+}
+
+input {
+  width: 100%;
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 1px solid #d0d7de;
+  font-size: 16px;
+  background: #fff;
+  color: #111;
+}
+
+.btn {
+  width: 100%;
+  padding: 14px;
+  border: none;
+  border-radius: 12px;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  margin-top: 8px;
+  transition: opacity 0.2s;
+}
+
+.btn:active {
+  opacity: 0.8;
+}
+
+.btn-primary {
+  background: var(--primary);
+  color: var(--primary-text);
+}
+
+.btn-accent {
+  background: var(--accent);
+  color: #ffffff;
+}
+
+.btn-secondary {
+  background: #eaeef2;
+  color: #1a1a1a;
+}
+
+.telemetry {
+  margin-top: 16px;
+  padding: 12px;
+  background: rgba(0, 0, 0, 0.04);
+  border-radius: 10px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 13px;
+  display: grid;
+  gap: 4px;
+}
+
+.result-badge {
+  font-size: 28px;
+  font-weight: 700;
+  color: var(--accent);
+  margin: 12px 0;
+}
+
+.result-details {
+  font-size: 14px;
+  color: var(--text-muted);
+  margin-bottom: 16px;
+}
+
+.footer {
+  text-align: center;
+  font-size: 12px;
+  color: var(--text-muted);
+  margin-top: 24px;
+}
+
+.footer a {
+  color: var(--text-muted);
+  text-decoration: underline;
+}
