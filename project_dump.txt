@@ -1,4 +1,4 @@
-=== PROJECT DUMP: My_size | 2026-12-14 16:58:49 UTC ===
+=== PROJECT DUMP: My_size | 2026-12-14 17:03:37 UTC ===
 
 ========================================
 FILE: README.md (lines: 13)
@@ -301,7 +301,7 @@ FILE: data/size-chart.json (lines: 21)
 
 
 ========================================
-FILE: index.html (lines: 139)
+FILE: index.html (lines: 145)
 ========================================
 <!DOCTYPE html>
 <html lang="ru">
@@ -328,7 +328,7 @@ FILE: index.html (lines: 139)
     .splash-bar { width: 45%; height: 100%; background: #0a7cff; border-radius: 3px; animation: slide 1s infinite ease-in-out; }
     @keyframes slide { 0% { transform: translateX(-100%); } 100% { transform: translateX(250%); } }
   </style>
-  <link rel="stylesheet" href="css/style.css?v=5" />
+  <link rel="stylesheet" href="css/style.css?v=6" />
 </head>
 <body>
 
@@ -366,39 +366,45 @@ FILE: index.html (lines: 139)
       <button class="btn btn-primary" id="btn-permission">Продолжить к замеру</button>
     </section>
 
-    <!-- Шаг 2: Замер в 3 тапа (Левый бок -> Центр -> Правый бок) -->
+    <!-- Шаг 2: Замер в 3 касания -->
     <section class="card hidden" id="step-measure">
       <h2>2. Замер в 3 касания</h2>
+
+      <!-- Переключатель стороны старта (для правшей и левшей) -->
+      <div class="dir-switch">
+        <button type="button" class="dir-btn active" id="dir-lr">От левого бока → к правому</button>
+        <button type="button" class="dir-btn" id="dir-rl">От правого бока → к левому</button>
+      </div>
+
       <p class="instruction" id="instruction-text">
         Приложите <strong>верхний край</strong> телефона к <strong>левому боку</strong> и нажмите «Тап 1: Старт».
       </p>
 
-      <!-- Визуальный SVG-гид с 3 точками -->
+      <!-- Визуальный SVG-гид (вид сверху на себя: левый бок человека справа на экране) -->
       <div class="svg-guide-box">
         <svg viewBox="0 0 280 150" class="guide-svg" aria-label="Схема замера в 3 точки">
-          <path d="M 45,45 C 45,115 235,115 235,45" fill="none" stroke="#e2e8f0" stroke-width="8" stroke-linecap="round" />
-          <path id="guide-progress" d="M 45,45 C 45,115 235,115 235,45" fill="none" stroke="#0a7cff" stroke-width="8" stroke-linecap="round" stroke-dasharray="235" stroke-dashoffset="235" />
+          <path id="guide-track" d="M 235,45 C 235,115 45,115 45,45" fill="none" stroke="#e2e8f0" stroke-width="8" stroke-linecap="round" />
+          <path id="guide-progress" d="M 235,45 C 235,115 45,115 45,45" fill="none" stroke="#0a7cff" stroke-width="8" stroke-linecap="round" stroke-dasharray="235" stroke-dashoffset="235" />
 
-          <!-- Точка 1: Левый бок -->
-          <circle id="dot-1" cx="45" cy="45" r="7" fill="#111111" />
-          <text x="45" y="25" text-anchor="middle" class="svg-label">1. Левый бок</text>
+          <!-- Точка 1: Старт (по умолчанию Левый бок человека = правая сторона экрана) -->
+          <circle id="dot-1" cx="235" cy="45" r="7" fill="#111111" />
+          <text id="label-1" x="235" y="25" text-anchor="middle" class="svg-label">1. Левый бок</text>
 
           <!-- Точка 2: Центр груди -->
           <circle id="dot-2" cx="140" cy="97" r="7" fill="#94a3b8" />
           <text x="140" y="125" text-anchor="middle" class="svg-label">2. Середина груди</text>
 
-          <!-- Точка 3: Правый бок -->
-          <circle id="dot-3" cx="235" cy="45" r="7" fill="#94a3b8" />
-          <text x="235" y="25" text-anchor="middle" class="svg-label">3. Правый бок</text>
+          <!-- Точка 3: Финиш (Правый бок человека = левая сторона экрана) -->
+          <circle id="dot-3" cx="45" cy="45" r="7" fill="#94a3b8" />
+          <text id="label-3" x="45" y="25" text-anchor="middle" class="svg-label">3. Правый бок</text>
         </svg>
       </div>
 
-      <!-- Единая кнопка для 3 последовательных тапов -->
       <button class="btn btn-primary" id="btn-tap">Тап 1: Старт (Левый бок)</button>
 
       <div class="telemetry" id="telemetry-box">
         <div>Текущая дуга: <strong id="val-delta">0°</strong></div>
-        <div>Четверть 1 (левая): <strong id="val-q1">—</strong> · Четверть 2 (правая): <strong id="val-q2">—</strong></div>
+        <div>Четверть 1: <strong id="val-q1">—</strong> · Четверть 2: <strong id="val-q2">—</strong></div>
       </div>
     </section>
 
@@ -429,11 +435,11 @@ FILE: index.html (lines: 139)
   </main>
 
   <footer class="footer">
-    <span>My_size v1.4</span>
+    <span>My_size v1.5</span>
   </footer>
 
-  <script src="js/measure-engine.js?v=5" defer></script>
-  <script src="js/app.js?v=5" defer></script>
+  <script src="js/measure-engine.js?v=6" defer></script>
+  <script src="js/app.js?v=6" defer></script>
   <script>
     setTimeout(() => {
       const s = document.getElementById('splash-screen');
