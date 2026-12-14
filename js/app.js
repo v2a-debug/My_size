@@ -39,6 +39,14 @@
         document.getElementById('val-alpha').innerText = data.alpha + '°';
         document.getElementById('val-beta').innerText = data.beta + '°';
         document.getElementById('val-delta').innerText = data.deltaAlpha + '°';
+
+        // Обновление SVG-дуги прогресса (от 0° до 90°)
+        const progressEl = document.getElementById('guide-progress');
+        if (progressEl && engine.isRecording) {
+          const maxLen = 105;
+          const ratio = Math.min(data.deltaAlpha / 90, 1);
+          progressEl.style.strokeDashoffset = maxLen * (1 - ratio);
+        }
       });
       stepIntro.classList.add('hidden');
       stepMeasure.classList.remove('hidden');
@@ -46,6 +54,7 @@
       alert(err.message);
     }
   });
+
 
   btnStart.addEventListener('click', () => {
     engine.startSweep();
@@ -82,7 +91,10 @@
     stepMeasure.classList.remove('hidden');
     btnStop.classList.add('hidden');
     btnStart.classList.remove('hidden');
+    const progressEl = document.getElementById('guide-progress');
+    if (progressEl) progressEl.style.strokeDashoffset = 105;
     document.getElementById('instruction-text').innerText =
       'Приложите телефон боковой гранью к центру грудины (между грудью) и нажмите «Старт».';
   });
+
 })();
