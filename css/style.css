@@ -206,5 +206,38 @@ input {
   50% { transform: translateY(-3px); }
 }
 
+/* Блок корректировки роста и веса в результате */
+.recalc-box {
+  background: rgba(0, 0, 0, 0.03);
+  border-radius: 12px;
+  padding: 14px;
+  margin-bottom: 12px;
+}
+
+.recalc-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-main);
+  margin-bottom: 10px;
+}
+
+.recalc-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 6px;
+}
+
+.field-mini span {
+  display: block;
+  font-size: 12px;
+  color: var(--text-muted);
+  margin-bottom: 4px;
+}
+
+.field-mini input {
+  padding: 10px;
+  font-size: 15px;
+}
 
 
