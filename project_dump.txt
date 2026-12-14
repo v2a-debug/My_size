@@ -1,4 +1,4 @@
-=== PROJECT DUMP: My_size | 2026-12-14 16:36:07 UTC ===
+=== PROJECT DUMP: My_size | 2026-12-14 16:44:49 UTC ===
 
 ========================================
 FILE: README.md (lines: 13)
@@ -256,7 +256,7 @@ FILE: data/size-chart.json (lines: 17)
 
 
 ========================================
-FILE: index.html (lines: 129)
+FILE: index.html (lines: 134)
 ========================================
 <!DOCTYPE html>
 <html lang="ru">
@@ -283,7 +283,7 @@ FILE: index.html (lines: 129)
     .splash-bar { width: 45%; height: 100%; background: #0a7cff; border-radius: 3px; animation: slide 1s infinite ease-in-out; }
     @keyframes slide { 0% { transform: translateX(-100%); } 100% { transform: translateX(250%); } }
   </style>
- <link rel="stylesheet" href="css/style.css?v=2" />
+  <link rel="stylesheet" href="css/style.css?v=4" />
 </head>
 <body>
 
@@ -295,7 +295,7 @@ FILE: index.html (lines: 129)
     <div class="splash-loader"><div class="splash-bar"></div></div>
   </div>
 
-  <!-- Прицельный маркер верхнего края телефона (показывается только на шаге замера) -->
+  <!-- Прицельный маркер верхнего края телефона -->
   <div class="phone-pointer hidden" id="phone-pointer">
     <div class="pointer-arrow">▲</div>
     <div class="pointer-line"></div>
@@ -306,57 +306,46 @@ FILE: index.html (lines: 129)
     <!-- Шаг 1: Базовые параметры -->
     <section class="card" id="step-intro">
       <h2>1. Базовые параметры</h2>
-      <p class="subtitle">Камера не используется. Расчет идет только по датчикам наклона внутри телефона.</p>
+      <p class="subtitle">Камера не используется. Расчет идет только по датчикам движения внутри телефона.</p>
       
       <label class="field">
         <span>Ваш рост (см)</span>
-        <input type="number" id="input-height" placeholder="168" value="168" min="130" max="220" />
+        <input type="number" id="input-height" placeholder="Например, 175" min="130" max="220" />
       </label>
 
       <label class="field">
         <span>Ваш вес (кг)</span>
-        <input type="number" id="input-weight" placeholder="58" value="58" min="35" max="180" />
+        <input type="number" id="input-weight" placeholder="Например, 70" min="35" max="200" />
       </label>
 
-      <button class="btn btn-primary" id="btn-permission">Активировать датчики</button>
+      <button class="btn btn-primary" id="btn-permission">Продолжить к замеру</button>
     </section>
 
-    <!-- Шаг 2: Замер от левого бока до правого (180°) -->
+    <!-- Шаг 2: Замер от бока до бока -->
     <section class="card hidden" id="step-measure">
       <h2>2. Замер от бока до бока</h2>
       <p class="instruction" id="instruction-text">
         Держите телефон экраном вверх. Приложите <strong>верхний край</strong> к <strong>левому боку</strong> (под подмышкой) и нажмите «Старт».
       </p>
 
-      <!-- Визуальный SVG-гид (полная передняя дуга 180°) -->
+      <!-- Визуальный SVG-гид (вид сверху, дуга выгнута на себя) -->
       <div class="svg-guide-box">
         <svg viewBox="0 0 280 145" class="guide-svg" aria-label="Схема замера от левого бока до правого">
-          <!-- Схематичный контур торса сверху -->
-          <path d="M 45,105 C 45,40 235,40 235,105" fill="none" stroke="#e2e8f0" stroke-width="8" stroke-linecap="round" />
-          
-          <!-- Живая полоса прогресса (от 0° до 180°) -->
-          <path id="guide-progress" d="M 45,105 C 45,40 235,40 235,105" fill="none" stroke="#0a7cff" stroke-width="8" stroke-linecap="round" stroke-dasharray="235" stroke-dashoffset="235" />
-
-          <!-- Анимированная подсказка -->
+          <path d="M 45,45 C 45,115 235,115 235,45" fill="none" stroke="#e2e8f0" stroke-width="8" stroke-linecap="round" />
+          <path id="guide-progress" d="M 45,45 C 45,115 235,115 235,45" fill="none" stroke="#0a7cff" stroke-width="8" stroke-linecap="round" stroke-dasharray="235" stroke-dashoffset="235" />
           <circle r="5" fill="#0a7cff">
-            <animateMotion dur="2.6s" repeatCount="indefinite" path="M 45,105 C 45,40 235,40 235,105" />
+            <animateMotion dur="2.6s" repeatCount="indefinite" path="M 45,45 C 45,115 235,115 235,45" />
           </circle>
-
-          <!-- Точка 1: Старт (Левый бок) -->
-          <circle cx="45" cy="105" r="6" fill="#111111" />
-          <text x="45" y="128" text-anchor="middle" class="svg-label">1. Левый бок</text>
-
-          <!-- Центр (ориентир) -->
-          <text x="140" y="34" text-anchor="middle" class="svg-label">Грудь (спереди)</text>
-
-          <!-- Точка 2: Финиш (Правый бок) -->
-          <circle cx="235" cy="105" r="6" fill="#0a7cff" />
-          <text x="235" y="128" text-anchor="middle" class="svg-label">2. Правый бок</text>
+          <circle cx="45" cy="45" r="6" fill="#111111" />
+          <text x="45" y="26" text-anchor="middle" class="svg-label">1. Старт (Бок)</text>
+          <text x="140" y="122" text-anchor="middle" class="svg-label">Грудь (спереди)</text>
+          <circle cx="235" cy="45" r="6" fill="#0a7cff" />
+          <text x="235" y="26" text-anchor="middle" class="svg-label">2. Финиш (Бок)</text>
         </svg>
       </div>
 
-      <button class="btn btn-primary" id="btn-start">Старт (приложено к левому боку)</button>
-      <button class="btn btn-accent hidden" id="btn-stop">Готово (дошла до правого бока)</button>
+      <button class="btn btn-primary" id="btn-start">Старт (приложено к боку)</button>
+      <button class="btn btn-accent hidden" id="btn-stop">Готово (дошла до другого бока)</button>
 
       <div class="telemetry" id="telemetry-box">
         <div>Пройденная дуга: <strong id="val-delta">0°</strong> (цель ~180°)</div>
@@ -364,21 +353,37 @@ FILE: index.html (lines: 129)
       </div>
     </section>
 
-    <!-- Шаг 3: Результат -->
+    <!-- Шаг 3: Результат + мгновенная корректировка роста и веса -->
     <section class="card hidden" id="step-result">
       <h2>Ваш идеальный размер</h2>
       <div class="result-badge" id="result-size">—</div>
       <p class="result-details" id="result-details"></p>
-      <button class="btn btn-secondary" id="btn-reset">Измерить заново</button>
+
+      <div class="recalc-box">
+        <div class="recalc-title" id="result-base-params">Параметры расчета:</div>
+        <div class="recalc-row">
+          <label class="field-mini">
+            <span>Рост (см)</span>
+            <input type="number" id="edit-height" min="130" max="220" />
+          </label>
+          <label class="field-mini">
+            <span>Вес (кг)</span>
+            <input type="number" id="edit-weight" min="35" max="200" />
+          </label>
+        </div>
+        <button class="btn btn-accent" id="btn-recalc">Пересчитать под эти параметры</button>
+      </div>
+
+      <button class="btn btn-secondary" id="btn-reset">Провести замер заново</button>
     </section>
   </main>
 
   <footer class="footer">
-    <span>My_size v1.2</span>
+    <span>My_size v1.3</span>
   </footer>
 
-  <script src="js/measure-engine.js" defer></script>
-  <script src="js/app.js" defer></script>
+  <script src="js/measure-engine.js?v=4" defer></script>
+  <script src="js/app.js?v=4" defer></script>
   <script>
     setTimeout(() => {
       const s = document.getElementById('splash-screen');
