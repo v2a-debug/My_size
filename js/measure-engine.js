@@ -60,16 +60,11 @@ class BodyMeasureEngine {
     const sweepAngle = this.getDeltaAlpha();
     const profileCurve = Math.abs(this.maxBeta - this.minBeta);
 
-    // Базовая антропометрия
     const heightM = heightCm / 100;
     const bmi = weightKg / (heightM * heightM);
     const baseChest = (heightCm * cal.heightFactor) + (bmi - cal.bmiBase) * cal.bmiFactor;
 
-    // Учет реального изгиба при ведении телефона по груди (чем сильнее изгиб/наклон, тем больше объем)
-    // Нейтральный изгиб ~12°, каждый градус выше добавляет к обхвату, ниже — уменьшает
     const curveDelta = (profileCurve - 12) * 0.45;
-
-    // Коррекция, если пользователь провел не полные 180°, а меньше/больше
     const arcCorrection = sweepAngle > 40 ? (sweepAngle - 180) * 0.05 : 0;
 
     const estimatedBust = Math.round(baseChest + curveDelta + arcCorrection);
@@ -81,7 +76,6 @@ class BodyMeasureEngine {
       recommendedSize: this.mapToSize(estimatedBust)
     };
   }
-
 
   mapToSize(bustCm) {
     const match = this.config.sizes.find(s => bustCm >= s.minBust && bustCm <= s.maxBust);
