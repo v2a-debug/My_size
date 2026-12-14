@@ -240,4 +240,12 @@ input {
   font-size: 15px;
 }
 
+.result-symmetry {
+  font-size: 13px;
+  color: #059669;
+  background: rgba(5, 150, 105, 0.08);
+  padding: 8px 12px;
+  border-radius: 8px;
+  margin-bottom: 14px;
+}
 
