@@ -55,11 +55,17 @@
         Приложите <strong>верхний край</strong> к любому боку и нажмите «Тап 1».
       </p>
 
-      <!-- Визуальный SVG-гид -->
+      <!-- Визуальный SVG-гид (двухсекционная дуга: 1-я четверть + 2-я четверть) -->
       <div class="svg-guide-box">
         <svg viewBox="0 0 280 135" class="guide-svg">
+          <!-- Серый фон всей дуги -->
           <path id="guide-track" d="M 235,40 C 235,105 45,105 45,40" fill="none" stroke="#e2e8f0" stroke-width="9" stroke-linecap="round" />
-          <path id="guide-progress" d="M 235,40 C 235,105 45,105 45,40" fill="none" stroke="#0a7cff" stroke-width="9" stroke-linecap="round" stroke-dasharray="235" stroke-dashoffset="235" />
+          
+          <!-- Прогресс 1-й четверти (от старта до середины, длина 118, синий/индиго) -->
+          <path id="guide-progress-q1" d="M 235,40 C 235,72 190,89 140,89" fill="none" stroke="#6366f1" stroke-width="9" stroke-linecap="round" stroke-dasharray="118" stroke-dashoffset="118" />
+
+          <!-- Прогресс 2-й четверти (от середины до финиша, длина 118, изумрудный) -->
+          <path id="guide-progress-q2" d="M 140,89 C 90,89 45,72 45,40" fill="none" stroke="#10b981" stroke-width="9" stroke-linecap="round" stroke-dasharray="118" stroke-dashoffset="118" />
 
           <circle id="dot-1" cx="235" cy="40" r="7" fill="#0a7cff" />
           <text id="label-1" x="235" y="22" text-anchor="middle" class="svg-label">Старт (Бок)</text>
@@ -71,6 +77,7 @@
           <text id="label-3" x="45" y="22" text-anchor="middle" class="svg-label">Финиш (Бок)</text>
         </svg>
       </div>
+
 
       <button class="btn btn-stage-0" id="btn-tap">Тап 1: Старт (приложено к боку)</button>
 
