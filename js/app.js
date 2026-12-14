@@ -24,7 +24,7 @@
 
   const measurerPanel = document.getElementById('measurer-panel');
   const resultsPanel = document.getElementById('results-panel');
-  const pointerStatus = document.getElementById('pointer-status');
+  const phonePointer = document.getElementById('phone-pointer');
   const activeZoneBadge = document.getElementById('active-zone-badge');
   const dirAutoTag = document.getElementById('dir-auto-tag');
   const instructionText = document.getElementById('instruction-text');
@@ -42,7 +42,7 @@
 
   const flashButton = () => {
     btnTap.classList.remove('btn-flash');
-    void btnTap.offsetWidth; // перезапуск CSS-анимации
+    void btnTap.offsetWidth;
     btnTap.classList.add('btn-flash');
   };
 
@@ -72,23 +72,23 @@
     }
   };
 
-  const checkReadyToMeasure = () => {
+  // Разворачиваем верхний замеряльщик только когда введены рост, вес и выбрана зона
+  const checkReadyToMeasure = (shouldScroll = false) => {
     const h = Number(inputHeight.value);
     const w = Number(inputWeight.value);
     const validParams = h >= 130 && h <= 220 && w >= 35 && w <= 200;
 
     if (validParams && selectedZone) {
-      measurerPanel.classList.remove('locked');
-      btnTap.disabled = false;
-      pointerStatus.innerText = '▲ Приложите верхним краем телефона к телу';
+      measurerPanel.classList.remove('hidden');
+      phonePointer.classList.remove('hidden');
       activeZoneBadge.innerText = sizeConfig.zones[selectedZone].name;
       if (tapStage === 0) resetTapUI();
+      if (shouldScroll) {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
     } else {
-      measurerPanel.classList.add('locked');
-      btnTap.disabled = true;
-      btnTap.className = 'btn btn-stage-0';
-      btnTap.innerText = !validParams ? 'Укажите рост и вес ниже ↓' : 'Выберите зону замера ниже ↓';
-      pointerStatus.innerText = 'Заполните параметры и выберите зону ниже';
+      measurerPanel.classList.add('hidden');
+      phonePointer.classList.add('hidden');
     }
   };
 
@@ -110,8 +110,8 @@
       `Приложите <strong>верхний край</strong> к любому боку по линии «${zoneName}» и нажмите «Тап 1».`;
   };
 
-  inputHeight.addEventListener('input', checkReadyToMeasure);
-  inputWeight.addEventListener('input', checkReadyToMeasure);
+  inputHeight.addEventListener('input', () => checkReadyToMeasure(false));
+  inputWeight.addEventListener('input', () => checkReadyToMeasure(false));
 
   document.querySelectorAll('.gender-btn').forEach(btn => {
     btn.addEventListener('click', () => {
@@ -124,12 +124,19 @@
 
   document.querySelectorAll('.zone-btn').forEach(btn => {
     btn.addEventListener('click', () => {
+      const h = Number(inputHeight.value);
+      const w = Number(inputWeight.value);
+      if (!h || h < 130 || h > 220 || !w || w < 35 || w > 200) {
+        alert('Сначала укажите ваш рост (см) и вес (кг) выше.');
+        inputHeight.focus();
+        return;
+      }
+
       document.querySelectorAll('.zone-btn').forEach(b => b.classList.remove('active'));
       btn.classList.add('active');
       selectedZone = btn.dataset.zone;
       tapStage = 0;
-      checkReadyToMeasure();
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      checkReadyToMeasure(true);
     });
   });
 
