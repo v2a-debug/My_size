@@ -1,4 +1,4 @@
-=== PROJECT DUMP: My_size | 2026-12-14 17:32:32 UTC ===
+=== PROJECT DUMP: My_size | 2026-12-14 17:32:52 UTC ===
 
 ========================================
 FILE: README.md (lines: 13)
@@ -19,7 +19,7 @@ FILE: README.md (lines: 13)
 
 
 ========================================
-FILE: css/style.css (lines: 278)
+FILE: css/style.css (lines: 480)
 ========================================
 :root {
   --bg-color: var(--tg-theme-bg-color, #f6f7f9);
@@ -297,6 +297,208 @@ input {
   background: #ffffff;
   color: var(--text-main);
   box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+}
+/* Состояние заблокированного замеряльщика */
+.measurer-card.locked {
+  opacity: 0.55;
+  transition: opacity 0.25s ease;
+}
+
+.measurer-card.locked .svg-guide-box {
+  filter: grayscale(1);
+}
+
+.measurer-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+}
+
+.badge-zone {
+  background: rgba(10, 124, 255, 0.1);
+  color: var(--accent);
+  font-size: 13px;
+  font-weight: 700;
+  padding: 5px 10px;
+  border-radius: 8px;
+}
+
+.dir-mini {
+  display: flex;
+  background: #eaeef2;
+  padding: 3px;
+  border-radius: 8px;
+  gap: 3px;
+}
+
+.dir-mini .dir-btn {
+  padding: 4px 8px;
+  font-size: 11px;
+}
+
+.btn:disabled {
+  background: #cbd5e1;
+  color: #64748b;
+  cursor: not-allowed;
+}
+
+/* Кнопки выбора зоны замера */
+.zone-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.zone-btn {
+  padding: 11px 8px;
+  border: 1.5px solid #d0d7de;
+  background: #fff;
+  border-radius: 11px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-main);
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.zone-btn.active {
+  border-color: var(--accent);
+  background: rgba(10, 124, 255, 0.08);
+  color: var(--accent);
+}
+
+.zone-btn.done::after {
+  content: " ✓";
+  color: #059669;
+}
+
+/* Переключатель пола */
+.gender-switch {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  background: #eaeef2;
+  padding: 4px;
+  border-radius: 10px;
+  margin-bottom: 12px;
+}
+
+.gender-btn {
+  border: none;
+  background: transparent;
+  padding: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-muted);
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.gender-btn.active {
+  background: #ffffff;
+  color: var(--text-main);
+  box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+}
+
+/* Карточки снятых мерок и рекомендаций */
+.metrics-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.metric-item {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  padding: 10px;
+}
+
+.metric-label {
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.metric-val {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--text-main);
+}
+
+.garments-box {
+  background: rgba(10, 124, 255, 0.06);
+  border-radius: 12px;
+  padding: 12px;
+  margin-bottom: 14px;
+}
+
+.garment-row {
+  font-size: 14px;
+  margin-bottom: 6px;
+}
+
+.garment-row:last-child {
+  margin-bottom: 0;
+}
+
+/* Калибровка */
+.calib-prompt {
+  font-size: 12px;
+  color: var(--text-muted);
+  text-align: center;
+  border-top: 1px solid #eaeef2;
+  padding-top: 12px;
+}
+
+.link-btn {
+  background: none;
+  border: none;
+  color: var(--accent);
+  font-weight: 600;
+  font-size: 12px;
+  text-decoration: underline;
+  cursor: pointer;
+  margin-top: 4px;
+}
+
+.calib-form {
+  margin-top: 12px;
+  background: #f8fafc;
+  padding: 12px;
+  border-radius: 12px;
+  border: 1px solid #e2e8f0;
+}
+
+.calib-title {
+  font-size: 13px;
+  margin-bottom: 4px;
+}
+
+.calib-hint {
+  font-size: 12px;
+  color: var(--text-muted);
+  margin-bottom: 8px;
+}
+
+.calib-row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 8px;
+  align-items: center;
+}
+
+.calib-row .btn {
+  margin-top: 0;
+  padding: 11px 16px;
+}
+
+.calib-msg {
+  font-size: 12px;
+  margin-top: 8px;
+  font-weight: 600;
 }
 
 
