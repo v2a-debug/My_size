@@ -1,4 +1,4 @@
-=== PROJECT DUMP: My_size | 2026-12-14 17:32:52 UTC ===
+=== PROJECT DUMP: My_size | 2026-12-14 17:33:29 UTC ===
 
 ========================================
 FILE: README.md (lines: 13)
@@ -942,12 +942,13 @@ FILE: js/app.js (lines: 220)
 
 
 ========================================
-FILE: js/measure-engine.js (lines: 153)
+FILE: js/measure-engine.js (lines: 211)
 ========================================
 class BodyMeasureEngine {
   constructor(config) {
     this.config = config;
-    this.step = 0; // 0 = ожидание, 1 = идет 1-я четверть, 2 = идет 2-я четверть
+    this.sensorsReady = false;
+    this.step = 0;
     this.smoothAlpha = null;
     this.smoothBeta = null;
     this.prevAlpha = null;
@@ -957,21 +958,27 @@ class BodyMeasureEngine {
     this.q2Angle = 0;
     this.maxBeta = -180;
     this.minBeta = 180;
-    this.lastSweepData = null;
+
+    // Хранилище замеров текущей сессии: { bust: 92, underbust: 76, waist: 68, hips: 96 }
+    this.measurements = {};
+    this.lastMeasurement = null;
+
+    // Персональные поправки пользователя из localStorage
+    this.userOffsets = JSON.parse(localStorage.getItem('my_size_offsets') || '{}');
   }
 
   async initSensors(onUpdate) {
+    if (this.sensorsReady) return;
+
     if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
       const response = await DeviceOrientationEvent.requestPermission();
       if (response !== 'granted') {
-        throw new Error('Доступ к датчикам отклонен.');
+        throw new Error('Доступ к датчикам отклонен. Разрешите доступ в настройках браузера.');
       }
     }
 
-    // Используем только относительный deviceorientation (без дерганого магнитометра) + сглаживание
     window.addEventListener('deviceorientation', (event) => {
       if (event.alpha === null) return;
-
       const rawAlpha = event.alpha;
       const rawBeta = event.beta || 0;
 
@@ -982,16 +989,12 @@ class BodyMeasureEngine {
         return;
       }
 
-      // Вычисляем плавное приращение угла с защитой от перехода через 360° и фильтрацией шума (< 0.4°)
       let stepDiff = rawAlpha - this.prevAlpha;
       if (stepDiff > 180) stepDiff -= 360;
       if (stepDiff < -180) stepDiff += 360;
       this.prevAlpha = rawAlpha;
 
-      // Фильтр дребезга руки в покое
       if (Math.abs(stepDiff) < 0.45) stepDiff = 0;
-
-      // Сглаживание наклона (EMA)
       this.smoothBeta = this.smoothBeta * 0.8 + rawBeta * 0.2;
 
       if (this.step === 1 || this.step === 2) {
@@ -1009,9 +1012,10 @@ class BodyMeasureEngine {
         });
       }
     }, true);
+
+    this.sensorsReady = true;
   }
 
-  // Тап 1: Старт на левом боку
   tapStart() {
     this.step = 1;
     this.accumulatedAngle = 0;
@@ -1021,80 +1025,134 @@ class BodyMeasureEngine {
     this.minBeta = this.smoothBeta || 0;
   }
 
-  // Тап 2: Середина груди (фиксация 1-й четверти)
   tapMid() {
     this.q1Angle = Math.round(this.accumulatedAngle);
     this.step = 2;
   }
 
-  // Тап 3: Правый бок (фиксация 2-й четверти и расчет)
-  tapFinish(heightCm, weightKg) {
+  tapFinish(zoneKey, gender, heightCm, weightKg) {
     const total = Math.round(this.accumulatedAngle);
     this.q2Angle = Math.max(0, total - this.q1Angle);
     this.step = 0;
 
     const profileCurve = Math.round(Math.abs(this.maxBeta - this.minBeta));
-    this.lastSweepData = {
-      q1Angle: this.q1Angle,
-      q2Angle: this.q2Angle,
-      profileCurve
-    };
-
-    return this.calculateResult(heightCm, weightKg);
-  }
-
-  calculateResult(heightCm, weightKg) {
-    if (!this.lastSweepData) return null;
-    const { q1Angle, q2Angle, profileCurve } = this.lastSweepData;
     const cal = this.config.calibration;
 
-    // Сверка симметрии 1-й и 2-й четвертей
-    const diffQ = Math.abs(q1Angle - q2Angle);
-    const isSymmetric = diffQ <= cal.symmetryToleranceDeg;
+    const diffQ = Math.abs(this.q1Angle - this.q2Angle);
+    const effectiveQuarterAngle = diffQ <= cal.symmetryToleranceDeg
+      ? (this.q1Angle + this.q2Angle) / 2
+      : (Math.abs(this.q1Angle - 90) <= Math.abs(this.q2Angle - 90) ? this.q1Angle : this.q2Angle);
 
-    let effectiveQuarterAngle;
-    let symmetryNote;
-
-    if (isSymmetric) {
-      effectiveQuarterAngle = (q1Angle + q2Angle) / 2;
-      symmetryNote = `Симметрия четвертей отличная (${q1Angle}° и ${q2Angle}°, разница ${diffQ}°)`;
-    } else {
-      // Если одна из четвертей сбилась, берем ту, что ближе к эталонным 90°
-      effectiveQuarterAngle = Math.abs(q1Angle - 90) <= Math.abs(q2Angle - 90) ? q1Angle : q2Angle;
-      symmetryNote = `Коррекция асимметрии (${q1Angle}° и ${q2Angle}° → за основу взята ровная четверть ${effectiveQuarterAngle}°)`;
-    }
-
-    // Антропометрическая база по реальным росту и весу
-    const heightM = heightCm / 100;
-    const bmi = weightKg / (heightM * heightM);
-    const anthroBust = (heightCm * cal.heightFactor) + (bmi - cal.bmiBase) * cal.bmiFactor;
-
-    // Поправка по форме и полноте дуги (отклонение от стандартной четверти 90° и изгиб профиля)
+    const anthroBase = this.getGostBaseline(zoneKey, gender, heightCm, weightKg);
     const arcFactor = effectiveQuarterAngle > 30 ? (effectiveQuarterAngle / 90) : 1;
-    const shapeCorrection = (arcFactor - 1) * 18 + (profileCurve * cal.projectionFactor);
+    const shapeCorrection = (arcFactor - 1) * 16 + (profileCurve * cal.projectionFactor);
 
-    const estimatedBust = Math.round(anthroBust + shapeCorrection);
-    const halfArcCm = Math.round(estimatedBust / 2);
+    // Применяем персональную калибровку пользователя, если она ранее сохранялась
+    const personalOffset = this.userOffsets[zoneKey] || 0;
+    const finalCm = Math.round(anthroBase + shapeCorrection + personalOffset);
 
-    return {
+    this.measurements[zoneKey] = finalCm;
+    this.lastMeasurement = {
+      zoneKey,
+      gender,
       heightCm,
       weightKg,
-      q1Angle,
-      q2Angle,
+      q1Angle: this.q1Angle,
+      q2Angle: this.q2Angle,
       profileCurve,
-      halfArcCm,
-      estimatedBust,
-      symmetryNote,
-      recommendedSize: this.mapToSize(estimatedBust)
+      estimatedCm: finalCm,
+      anthroBase: Math.round(anthroBase)
+    };
+
+    return this.lastMeasurement;
+  }
+
+  // Расчет базовой антропометрической нормы по ГОСТ/ИМТ для выбранной зоны и пола
+  getGostBaseline(zoneKey, gender, heightCm, weightKg) {
+    const z = this.config.zones[zoneKey];
+    const cal = this.config.calibration;
+    const heightM = heightCm / 100;
+    const bmi = weightKg / (heightM * heightM);
+
+    const hFactor = gender === 'M' ? z.mHeight : z.fHeight;
+    const bFactor = gender === 'M' ? z.mBmi : z.fBmi;
+
+    return (heightCm * hFactor) + (bmi - cal.bmiBase) * bFactor;
+  }
+
+  // Валидация и сохранение калибровки с фильтром от шутников (сверка с ГОСТ)
+  submitCalibration(realCm) {
+    if (!this.lastMeasurement) return { ok: false, msg: 'Сначала проведите замер.' };
+
+    const { zoneKey, gender, heightCm, weightKg, estimatedCm } = this.lastMeasurement;
+    const z = this.config.zones[zoneKey];
+    const limitPct = this.config.calibration.gostDeviationLimitPct;
+
+    // 1. Проверка абсолютных границ ГОСТ
+    if (realCm < z.gostMin || realCm > z.gostMax) {
+      return { ok: false, msg: `Отклонено: значение выходит за пределы типовых мерок (${z.gostMin}–${z.gostMax} см).` };
+    }
+
+    // 2. Сверка с антропометрической базой для данного роста, веса и пола
+    const expected = this.getGostBaseline(zoneKey, gender, heightCm, weightKg);
+    const deviationPct = Math.abs(realCm - expected) / expected;
+
+    if (deviationPct > limitPct) {
+      return {
+        ok: false,
+        msg: `Отклонено фильтром: для роста ${heightCm} см и веса ${weightKg} кг ожидается около ${Math.round(expected)} см (±${Math.round(limitPct * 100)}%).`
+      };
+    }
+
+    // Сохраняем поправку для будущих замеров этого пользователя
+    const rawWithoutOffset = estimatedCm - (this.userOffsets[zoneKey] || 0);
+    const newOffset = realCm - rawWithoutOffset;
+    this.userOffsets[zoneKey] = newOffset;
+    localStorage.setItem('my_size_offsets', JSON.stringify(this.userOffsets));
+
+    // Обновляем текущий результат на экране
+    this.measurements[zoneKey] = realCm;
+    this.lastMeasurement.estimatedCm = realCm;
+
+    return {
+      ok: true,
+      msg: `Спасибо! Эталон (${realCm} см) принят и учтён для будущих замеров.`,
+      calibPayload: { ...this.lastMeasurement, realCm, newOffset }
     };
   }
 
-  mapToSize(bustCm) {
-    const match = this.config.sizes.find(s => bustCm >= s.minBust && bustCm <= s.maxBust);
-    if (match) return match.label;
-    return bustCm < this.config.sizes[0].minBust
-      ? this.config.sizes[0].label
-      : this.config.sizes[this.config.sizes.length - 1].label;
+  // Формирование рекомендаций по изделиям на основе всех снятых мерок
+  getGarmentRecommendations(gender) {
+    const recs = [];
+    const m = this.measurements;
+
+    // 1. Бюстгальтер (если есть ОГ и ОПГ у женщины)
+    if (gender === 'F' && m.bust && m.underbust) {
+      const band = Math.round(m.underbust / 5) * 5;
+      const diff = m.bust - m.underbust;
+      const cupObj = this.config.braCups.find(c => diff >= c.minDiff && diff <= c.maxDiff);
+      const cupLabel = cupObj ? cupObj.cup : (diff < 9 ? 'AA' : 'F+');
+      recs.push({ title: 'Бюстгальтер / лиф', size: `${band}${cupLabel} (разница ${diff} см)` });
+    }
+
+    // 2. Верх: сорочки, ночнушки, топы, футболки (по ОГ)
+    if (m.bust) {
+      const top = this.config.topsSizes.find(s => m.bust >= s.min && m.bust <= s.max)
+        || (m.bust < this.config.topsSizes[0].min ? this.config.topsSizes[0] : this.config.topsSizes[this.config.topsSizes.length - 1]);
+      recs.push({ title: gender === 'F' ? 'Сорочка / топ / платье' : 'Футболка / верх', size: top.label });
+    }
+
+    // 3. Низ: трусики, брюки, юбки (по ОБ, с уточнением по ОТ)
+    if (m.hips) {
+      const bot = this.config.bottomsSizes.find(s => m.hips >= s.minHips && m.hips <= s.maxHips)
+        || (m.hips < this.config.bottomsSizes[0].minHips ? this.config.bottomsSizes[0] : this.config.bottomsSizes[this.config.bottomsSizes.length - 1]);
+      const waistNote = m.waist ? ` (талия ${m.waist} см)` : '';
+      recs.push({ title: gender === 'F' ? 'Трусики / брюки / юбка' : 'Брюки / нижнее бельё', size: `${bot.label}${waistNote}` });
+    } else if (m.waist) {
+      recs.push({ title: 'Пояс / талия', size: `${m.waist} см (добавьте замер бёдер для точного размера низа)` });
+    }
+
+    return recs;
   }
 }
 
