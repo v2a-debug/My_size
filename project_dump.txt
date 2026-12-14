@@ -1,4 +1,4 @@
-=== PROJECT DUMP: My_size | 2026-12-14 16:13:56 UTC ===
+=== PROJECT DUMP: My_size | 2026-12-14 16:14:29 UTC ===
 
 ========================================
 FILE: README.md (lines: 13)
@@ -19,7 +19,7 @@ FILE: README.md (lines: 13)
 
 
 ========================================
-FILE: css/style.css (lines: 141)
+FILE: css/style.css (lines: 171)
 ========================================
 :root {
   --bg-color: var(--tg-theme-bg-color, #f6f7f9);
@@ -162,6 +162,36 @@ input {
   color: var(--text-muted);
   text-decoration: underline;
 }
+
+/* Визуальный SVG-гид */
+.svg-guide-box {
+  background: rgba(10, 124, 255, 0.04);
+  border-radius: 14px;
+  padding: 10px;
+  margin-bottom: 16px;
+  text-align: center;
+}
+
+.guide-svg {
+  width: 100%;
+  max-width: 260px;
+  height: auto;
+  display: block;
+  margin: 0 auto;
+}
+
+.svg-label {
+  font-size: 11px;
+  font-weight: 600;
+  fill: var(--text-muted);
+  font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+#guide-progress {
+  transition: stroke-dashoffset 0.1s linear;
+}
+
+
 
 
 ========================================
