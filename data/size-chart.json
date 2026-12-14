@@ -1,5 +1,5 @@
 {
-  "version": "1.3",
+  "version": "1.4",
   "sizes": [
     { "label": "XS (40-42)",   "minBust": 74,  "maxBust": 83 },
     { "label": "S (42-44)",    "minBust": 84,  "maxBust": 88 },
@@ -11,8 +11,11 @@
     { "label": "4XL (54-56)",  "minBust": 125, "maxBust": 135 }
   ],
   "calibration": {
-    "baseHandSpeedCmPerSec": 18.5,
-    "accelWeight": 2.2,
-    "anthropometryBlend": 0.25
+    "heightFactor": 0.53,
+    "bmiBase": 21.5,
+    "bmiFactor": 2.1,
+    "projectionFactor": 0.35,
+    "symmetryToleranceDeg": 25
   }
 }
+
