@@ -1,4 +1,4 @@
-=== PROJECT DUMP: My_size | 2026-12-14 18:52:03 UTC ===
+=== PROJECT DUMP: My_size | 2026-12-14 18:53:51 UTC ===
 
 ========================================
 FILE: README.md (lines: 13)
@@ -711,7 +711,7 @@ FILE: index.html (lines: 212)
 
 
 ========================================
-FILE: js/app.js (lines: 277)
+FILE: js/app.js (lines: 353)
 ========================================
 (async function initApp() {
   const hideSplash = () => {
@@ -748,6 +748,7 @@ FILE: js/app.js (lines: 277)
   const inputWeight = document.getElementById('input-weight');
   const btnTap = document.getElementById('btn-tap');
 
+  let selectedMode = '180'; // '180' (Сама) или '360' (С подружкой)
   let selectedZone = null;
   let gender = 'F';
   let tapStage = 0;
@@ -761,8 +762,33 @@ FILE: js/app.js (lines: 277)
     btnTap.classList.add('btn-flash');
   };
 
-  const applyDirectionSVG = (dir) => {
-    if (!dir || dir === lastAppliedDir) return;
+  // Обновление картинок и текста в шторке-подсказке при смене режима
+  const updateModeAssets = () => {
+    const webpEl = document.getElementById('drawer-webp');
+    const imgEl = document.getElementById('drawer-img');
+    const capEl = document.getElementById('drawer-caption');
+    const box180 = document.getElementById('svg-box-180');
+    const box360 = document.getElementById('svg-box-360');
+
+    if (selectedMode === '180') {
+      webpEl.srcset = 'assets/mode-solo.webp';
+      imgEl.src = 'assets/mode-solo.jpg';
+      capEl.innerText = 'Держите телефон экраном вверх. Приложите верхний край к боку (0°), отметьте центр (90°) и противоположный бок (180°).';
+      box180.classList.remove('hidden');
+      box360.classList.add('hidden');
+      dirAutoTag.innerText = '180° · 3 точки';
+    } else {
+      webpEl.srcset = 'assets/mode-duo.webp';
+      imgEl.src = 'assets/mode-duo.jpg';
+      capEl.innerText = 'Попросите подругу обвести телефон верхним торцом вокруг выбранной зоны на полный круг (360°), нажимая кнопку в 4 точках.';
+      box180.classList.add('hidden');
+      box360.classList.remove('hidden');
+      dirAutoTag.innerText = '360° · 4 точки';
+    }
+  };
+
+  const applyDirectionSVG180 = (dir) => {
+    if (selectedMode !== '180' || !dir || dir === lastAppliedDir) return;
     lastAppliedDir = dir;
 
     const track = document.getElementById('guide-track');
@@ -774,14 +800,12 @@ FILE: js/app.js (lines: 277)
     const lbl3 = document.getElementById('label-3');
 
     if (dir === 'LR') {
-      dirAutoTag.innerText = 'Левый бок → Правый';
       track.setAttribute('d', 'M 235,40 C 235,105 45,105 45,40');
       progQ1.setAttribute('d', 'M 235,40 C 235,72 190,89 140,89');
       progQ2.setAttribute('d', 'M 140,89 C 90,89 45,72 45,40');
       dot1.setAttribute('cx', '235'); lbl1.setAttribute('x', '235');
       dot3.setAttribute('cx', '45');  lbl3.setAttribute('x', '45');
     } else {
-      dirAutoTag.innerText = 'Правый бок → Левый';
       track.setAttribute('d', 'M 45,40 C 45,105 235,105 235,40');
       progQ1.setAttribute('d', 'M 45,40 C 45,72 90,89 140,89');
       progQ2.setAttribute('d', 'M 140,89 C 190,89 235,72 235,40');
@@ -795,11 +819,11 @@ FILE: js/app.js (lines: 277)
     const w = Number(inputWeight.value);
     const validParams = h >= 100 && h <= 250 && w >= 30 && w <= 250;
 
-
     if (validParams && selectedZone) {
       measurerPanel.classList.remove('hidden');
       phonePointer.classList.remove('hidden');
       activeZoneBadge.innerText = sizeConfig.zones[selectedZone].name;
+      updateModeAssets();
       if (tapStage === 0) resetTapUI();
       if (shouldScroll) {
         window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -813,24 +837,45 @@ FILE: js/app.js (lines: 277)
   const resetTapUI = () => {
     tapStage = 0;
     lastAppliedDir = null;
-    dirAutoTag.innerText = 'Авто-направление';
-    btnTap.innerText = 'Тап 1: Старт (приложено к боку)';
     btnTap.className = 'btn btn-stage-0';
     document.getElementById('val-delta').innerText = '0°';
-    document.getElementById('val-q1').innerText = '—';
-    document.getElementById('val-q2').innerText = '—';
-    document.getElementById('dot-2').setAttribute('fill', '#cbd5e1');
-    document.getElementById('dot-3').setAttribute('fill', '#cbd5e1');
-
-    const progQ1 = document.getElementById('guide-progress-q1');
-    const progQ2 = document.getElementById('guide-progress-q2');
-    if (progQ1) progQ1.style.strokeDashoffset = 118;
-    if (progQ2) progQ2.style.strokeDashoffset = 118;
 
     const zoneName = selectedZone ? sizeConfig.zones[selectedZone].name.toLowerCase() : 'телу';
-    instructionText.innerHTML =
-      `Приложите <strong>верхний край</strong> к любому боку по линии «${zoneName}» и нажмите «Тап 1».`;
+
+    if (selectedMode === '180') {
+      btnTap.innerText = 'Тап 1: Старт (приложено к боку)';
+      document.getElementById('telemetry-sectors').innerHTML = 'Четверти: <strong id="val-q1">—</strong> / <strong id="val-q2">—</strong>';
+      document.getElementById('dot-2').setAttribute('fill', '#cbd5e1');
+      document.getElementById('dot-3').setAttribute('fill', '#cbd5e1');
+      document.getElementById('guide-progress-q1').style.strokeDashoffset = 118;
+      document.getElementById('guide-progress-q2').style.strokeDashoffset = 118;
+      instructionText.innerHTML =
+        `Приложите <strong>верхний край</strong> к любому боку по линии «${zoneName}» и нажмите «Тап 1».`;
+    } else {
+      btnTap.innerText = 'Тап 1: Старт круга (0°)';
+      document.getElementById('telemetry-sectors').innerHTML = 'Сектора: <strong id="val-sectors">—</strong>';
+      ['rdot-2', 'rdot-3', 'rdot-4'].forEach(id => document.getElementById(id).setAttribute('fill', '#cbd5e1'));
+      ['ring-q1', 'ring-q2', 'ring-q3', 'ring-q4'].forEach(id => document.getElementById(id).style.strokeDashoffset = 88);
+      instructionText.innerHTML =
+        `Приложите <strong>верхний край</strong> к стартовой точке по линии «${zoneName}» и нажмите «Тап 1».`;
+    }
   };
+
+  // Выбор карточек режима (Сама 180° / С подружкой 360°)
+  document.querySelectorAll('.mode-card').forEach(card => {
+    card.addEventListener('click', () => {
+      document.querySelectorAll('.mode-card').forEach(c => c.classList.remove('active'));
+      card.classList.add('active');
+      selectedMode = card.dataset.mode;
+      tapStage = 0;
+      if (selectedZone) checkReadyToMeasure(false);
+    });
+  });
+
+  // Шторка-подсказка "? Схема" внутри замеряльщика
+  document.getElementById('btn-toggle-help').addEventListener('click', () => {
+    document.getElementById('inline-help-drawer').classList.toggle('hidden');
+  });
 
   inputHeight.addEventListener('input', () => checkReadyToMeasure(false));
   inputWeight.addEventListener('input', () => checkReadyToMeasure(false));
@@ -848,8 +893,8 @@ FILE: js/app.js (lines: 277)
     btn.addEventListener('click', () => {
       const h = Number(inputHeight.value);
       const w = Number(inputWeight.value);
-      if (!h || h < 130 || h > 220 || !w || w < 35 || w > 200) {
-        alert('Сначала укажите ваш рост (см) и вес (кг) выше.');
+      if (!h || h < 100 || h > 250 || !w || w < 30 || w > 250) {
+        alert('Сначала укажите ваш рост (100–250 см) и вес (30–250 кг).');
         inputHeight.focus();
         return;
       }
@@ -869,23 +914,24 @@ FILE: js/app.js (lines: 277)
       try {
         await engine.initSensors((data) => {
           if (data.step === 0) return;
-          if (data.detectedDir) applyDirectionSVG(data.detectedDir);
-
           document.getElementById('val-delta').innerText = data.currentArc + '°';
 
-          const progQ1 = document.getElementById('guide-progress-q1');
-          const progQ2 = document.getElementById('guide-progress-q2');
-
-          if (data.step === 1 && progQ1) {
-            // 1-я четверть (индиго): упирается ровно в точку середины (118) и не перескакивает её
-            const ratio1 = Math.min(data.currentArc / 95, 1);
-            progQ1.style.strokeDashoffset = 118 * (1 - ratio1);
-          } else if (data.step === 2 && progQ2) {
-            // 2-я четверть (изумрудная): идет от середины до противоположного бока
-            document.getElementById('val-q1').innerText = data.q1 + '°';
-            const arc2 = Math.max(0, data.currentArc - data.q1);
-            const ratio2 = Math.min(arc2 / 95, 1);
-            progQ2.style.strokeDashoffset = 118 * (1 - ratio2);
+          if (selectedMode === '180') {
+            if (data.detectedDir) applyDirectionSVG180(data.detectedDir);
+            const progQ1 = document.getElementById('guide-progress-q1');
+            const progQ2 = document.getElementById('guide-progress-q2');
+            if (data.step === 1 && progQ1) {
+              progQ1.style.strokeDashoffset = 118 * (1 - Math.min(data.sectorArc / 95, 1));
+            } else if (data.step === 2 && progQ2) {
+              progQ2.style.strokeDashoffset = 118 * (1 - Math.min(data.sectorArc / 95, 1));
+            }
+          } else {
+            // Анимация 4 секторов круга 360°
+            const ringId = `ring-q${data.step}`;
+            const ringEl = document.getElementById(ringId);
+            if (ringEl) {
+              ringEl.style.strokeDashoffset = 88 * (1 - Math.min(data.sectorArc / 95, 1));
+            }
           }
         });
       } catch (err) {
@@ -896,44 +942,75 @@ FILE: js/app.js (lines: 277)
 
     flashButton();
 
-    if (tapStage === 0) {
-      engine.tapStart();
-      tapStage = 1;
-      btnTap.innerText = 'Тап 2: Середина (1/4)';
-      btnTap.className = 'btn btn-stage-1';
-      document.getElementById('dot-2').setAttribute('fill', '#6366f1');
-      instructionText.innerHTML = 'Ведите телефон до <strong>середины (центра)</strong> и нажмите «Тап 2».';
-    } else if (tapStage === 1) {
-      engine.tapMid();
-      tapStage = 2;
-      // Фиксируем полную заливку первой половины дуги
-      const progQ1 = document.getElementById('guide-progress-q1');
-      if (progQ1) progQ1.style.strokeDashoffset = 0;
-
-      document.getElementById('val-q1').innerText = engine.q1Angle + '°';
-      btnTap.innerText = 'Тап 3: Готово (Второй бок)';
-      btnTap.className = 'btn btn-stage-2';
-      document.getElementById('dot-3').setAttribute('fill', '#10b981');
-      instructionText.innerHTML = 'Продолжайте вести до <strong>противоположного бока</strong> и нажмите «Тап 3».';
-    } else {
-      const h = Number(inputHeight.value);
-      const w = Number(inputWeight.value);
-      const res = engine.tapFinish(selectedZone, gender, h, w);
-
-      document.getElementById('val-q2').innerText = engine.q2Angle + '°';
-      tapStage = 0;
-
-      const zBtn = document.querySelector(`.zone-btn[data-zone="${selectedZone}"]`);
-      if (zBtn) {
-        zBtn.classList.add('done');
-        zBtn.innerText = `${sizeConfig.zones[selectedZone].name} · ${res.estimatedCm} см ✓`;
+    if (selectedMode === '180') {
+      // --- СЦЕНАРИЙ 180° (3 ТАПА) ---
+      if (tapStage === 0) {
+        engine.tapStart('180');
+        tapStage = 1;
+        btnTap.innerText = 'Тап 2: Середина (90°)';
+        btnTap.className = 'btn btn-stage-1';
+        document.getElementById('dot-2').setAttribute('fill', '#6366f1');
+        instructionText.innerHTML = 'Ведите телефон до <strong>середины (центра)</strong> и нажмите «Тап 2».';
+      } else if (tapStage === 1) {
+        const q1 = engine.tapCheckpoint();
+        tapStage = 2;
+        document.getElementById('guide-progress-q1').style.strokeDashoffset = 0;
+        document.getElementById('val-q1').innerText = q1 + '°';
+        btnTap.innerText = 'Тап 3: Готово (180° · Второй бок)';
+        btnTap.className = 'btn btn-stage-2';
+        document.getElementById('dot-3').setAttribute('fill', '#10b981');
+        instructionText.innerHTML = 'Продолжайте вести до <strong>противоположного бока</strong> и нажмите «Тап 3».';
+      } else {
+        finishMeasurement();
       }
-
-      renderResultsPanel();
-      resetTapUI();
+    } else {
+      // --- СЦЕНАРИЙ 360° (4 ТАПА С ПОДРУЖКОЙ) ---
+      if (tapStage === 0) {
+        engine.tapStart('360');
+        tapStage = 1;
+        btnTap.innerText = 'Тап 2: Четверть круга (90°)';
+        btnTap.className = 'btn btn-stage-1';
+        document.getElementById('rdot-2').setAttribute('fill', '#6366f1');
+        instructionText.innerHTML = 'Ведите по контуру до <strong>первой четверти (90°)</strong> и нажмите «Тап 2».';
+      } else if (tapStage === 1) {
+        engine.tapCheckpoint();
+        tapStage = 2;
+        document.getElementById('ring-q1').style.strokeDashoffset = 0;
+        document.getElementById('val-sectors').innerText = engine.sectors.join('° / ') + '°';
+        btnTap.innerText = 'Тап 3: Половина круга (180°)';
+        btnTap.className = 'btn btn-stage-3';
+        document.getElementById('rdot-3').setAttribute('fill', '#8b5cf6');
+        instructionText.innerHTML = 'Ведите дальше до <strong>противоположной стороны (180°)</strong> и нажмите «Тап 3».';
+      } else if (tapStage === 2) {
+        engine.tapCheckpoint();
+        tapStage = 3;
+        document.getElementById('ring-q2').style.strokeDashoffset = 0;
+        document.getElementById('val-sectors').innerText = engine.sectors.join('° / ') + '°';
+        btnTap.innerText = 'Тап 4: Замкнуть круг (360°)';
+        btnTap.className = 'btn btn-stage-2';
+        document.getElementById('rdot-4').setAttribute('fill', '#10b981');
+        instructionText.innerHTML = 'Завершите полный круг до <strong>точки старта (360°)</strong> и нажмите «Тап 4».';
+      } else {
+        finishMeasurement();
+      }
     }
   });
 
+  const finishMeasurement = () => {
+    const h = Number(inputHeight.value);
+    const w = Number(inputWeight.value);
+    const res = engine.tapFinish(selectedZone, gender, h, w);
+
+    tapStage = 0;
+    const zBtn = document.querySelector(`.zone-btn[data-zone="${selectedZone}"]`);
+    if (zBtn) {
+      zBtn.classList.add('done');
+      zBtn.innerText = `${sizeConfig.zones[selectedZone].name} · ${res.estimatedCm} см ✓`;
+    }
+
+    renderResultsPanel();
+    resetTapUI();
+  };
   const renderResultsPanel = () => {
     resultsPanel.classList.remove('hidden');
 
@@ -989,7 +1066,6 @@ FILE: js/app.js (lines: 277)
     }
   });
 })();
-
 
 
 ========================================
