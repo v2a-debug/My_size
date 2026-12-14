@@ -1,4 +1,4 @@
-=== PROJECT DUMP: My_size | 2026-12-14 18:14:53 UTC ===
+=== PROJECT DUMP: My_size | 2026-12-14 18:15:59 UTC ===
 
 ========================================
 FILE: README.md (lines: 13)
@@ -619,12 +619,12 @@ FILE: index.html (lines: 157)
 
       <div class="recalc-row" style="margin-bottom: 20px;">
         <label class="field-mini">
-          <span>Рост (см)</span>
-          <input type="number" id="input-height" placeholder="Например, 168" min="130" max="220" />
+          <span>Рост (100–250 см)</span>
+          <input type="number" id="input-height" placeholder="168" min="100" max="250" oninput="if(this.value.length>3)this.value=this.value.slice(0,3);" />
         </label>
         <label class="field-mini">
-          <span>Вес (кг)</span>
-          <input type="number" id="input-weight" placeholder="Например, 58" min="35" max="200" />
+          <span>Вес (30–250 кг)</span>
+          <input type="number" id="input-weight" placeholder="58" min="30" max="250" oninput="if(this.value.length>3)this.value=this.value.slice(0,3);" />
         </label>
       </div>
 
