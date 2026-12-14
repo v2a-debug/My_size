@@ -36,10 +36,66 @@
   const btnTap = document.getElementById('btn-tap');
   const btnRecalc = document.getElementById('btn-recalc');
   const btnReset = document.getElementById('btn-reset');
+  const dirLr = document.getElementById('dir-lr');
+  const dirRl = document.getElementById('dir-rl');
 
-  let tapStage = 0; // 0 = ждет 1-й тап, 1 = ждет 2-й тап (центр), 2 = ждет 3-й тап (финиш)
+  let tapStage = 0;
+  let direction = 'LR'; // LR = от левого бока к правому, RL = от правого к левому
 
   setTimeout(hideSplash, 200);
+
+  const applyDirectionUI = () => {
+    const track = document.getElementById('guide-track');
+    const prog = document.getElementById('guide-progress');
+    const dot1 = document.getElementById('dot-1');
+    const dot3 = document.getElementById('dot-3');
+    const lbl1 = document.getElementById('label-1');
+    const lbl3 = document.getElementById('label-3');
+
+    if (direction === 'LR') {
+      // Левый бок человека находится справа на экране -> ведем справа налево
+      track.setAttribute('d', 'M 235,45 C 235,115 45,115 45,45');
+      prog.setAttribute('d', 'M 235,45 C 235,115 45,115 45,45');
+      dot1.setAttribute('cx', '235');
+      lbl1.setAttribute('x', '235');
+      lbl1.innerHTML = '1. Левый бок';
+      dot3.setAttribute('cx', '45');
+      lbl3.setAttribute('x', '45');
+      lbl3.innerHTML = '3. Правый бок';
+      btnTap.innerText = 'Тап 1: Старт (Левый бок)';
+      document.getElementById('instruction-text').innerHTML =
+        'Приложите <strong>верхний край</strong> телефона к <strong>левому боку</strong> и нажмите «Тап 1: Старт».';
+    } else {
+      // Правый бок человека находится слева на экране -> ведем слева направо
+      track.setAttribute('d', 'M 45,45 C 45,115 235,115 235,45');
+      prog.setAttribute('d', 'M 45,45 C 45,115 235,115 235,45');
+      dot1.setAttribute('cx', '45');
+      lbl1.setAttribute('x', '45');
+      lbl1.innerHTML = '1. Правый бок';
+      dot3.setAttribute('cx', '235');
+      lbl3.setAttribute('x', '235');
+      lbl3.innerHTML = '3. Левый бок';
+      btnTap.innerText = 'Тап 1: Старт (Правый бок)';
+      document.getElementById('instruction-text').innerHTML =
+        'Приложите <strong>верхний край</strong> телефона к <strong>правому боку</strong> и нажмите «Тап 1: Старт».';
+    }
+  };
+
+  dirLr.addEventListener('click', () => {
+    if (tapStage !== 0) return;
+    direction = 'LR';
+    dirLr.classList.add('active');
+    dirRl.classList.remove('active');
+    applyDirectionUI();
+  });
+
+  dirRl.addEventListener('click', () => {
+    if (tapStage !== 0) return;
+    direction = 'RL';
+    dirRl.classList.add('active');
+    dirLr.classList.remove('active');
+    applyDirectionUI();
+  });
 
   const renderResult = (res) => {
     if (!res) return;
@@ -73,7 +129,7 @@
 
     try {
       await engine.initSensors((data) => {
-        if (data.step === 0) return; // В покое шкала не дергается
+        if (data.step === 0) return;
         document.getElementById('val-delta').innerText = data.currentArc + '°';
         if (data.step === 2) {
           document.getElementById('val-q1').innerText = data.q1 + '°';
@@ -89,14 +145,17 @@
       stepIntro.classList.add('hidden');
       stepMeasure.classList.remove('hidden');
       phonePointer.classList.remove('hidden');
+      applyDirectionUI();
     } catch (err) {
       alert(err.message);
     }
   });
 
   btnTap.addEventListener('click', () => {
+    const endSide = direction === 'LR' ? 'правому боку' : 'левому боку';
+    const endSideLabel = direction === 'LR' ? 'Правый бок' : 'Левый бок';
+
     if (tapStage === 0) {
-      // Тап 1: Старт
       engine.tapStart();
       tapStage = 1;
       btnTap.innerText = 'Тап 2: Середина груди (1/4)';
@@ -105,17 +164,15 @@
       document.getElementById('instruction-text').innerHTML =
         'Ведите телефон по груди до <strong>середины (центра грудины)</strong> и нажмите «Тап 2».';
     } else if (tapStage === 1) {
-      // Тап 2: Середина груди
       engine.tapMid();
       tapStage = 2;
       document.getElementById('val-q1').innerText = engine.q1Angle + '°';
-      btnTap.innerText = 'Тап 3: Готово (Правый бок)';
+      btnTap.innerText = `Тап 3: Готово (${endSideLabel})`;
       btnTap.className = 'btn btn-primary';
       document.getElementById('dot-3').setAttribute('fill', '#0a7cff');
       document.getElementById('instruction-text').innerHTML =
-        'Продолжайте вести до <strong>правого бока</strong> и нажмите «Тап 3: Готово».';
+        `Продолжайте вести до <strong>${endSide}</strong> и нажмите «Тап 3: Готово».`;
     } else {
-      // Тап 3: Финиш
       const h = Number(inputHeight.value);
       const w = Number(inputWeight.value);
       const res = engine.tapFinish(h, w);
@@ -149,7 +206,6 @@
     stepMeasure.classList.remove('hidden');
     phonePointer.classList.remove('hidden');
 
-    btnTap.innerText = 'Тап 1: Старт (Левый бок)';
     btnTap.className = 'btn btn-primary';
     document.getElementById('val-delta').innerText = '0°';
     document.getElementById('val-q1').innerText = '—';
@@ -159,7 +215,6 @@
 
     const progressEl = document.getElementById('guide-progress');
     if (progressEl) progressEl.style.strokeDashoffset = 235;
-    document.getElementById('instruction-text').innerHTML =
-      'Приложите <strong>верхний край</strong> телефона к <strong>левому боку</strong> и нажмите «Тап 1: Старт».';
+    applyDirectionUI();
   });
 })();
