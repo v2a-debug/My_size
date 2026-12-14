@@ -1,4 +1,4 @@
-=== PROJECT DUMP: My_size | 2026-12-14 17:03:37 UTC ===
+=== PROJECT DUMP: My_size | 2026-12-14 17:04:03 UTC ===
 
 ========================================
 FILE: README.md (lines: 13)
@@ -19,7 +19,7 @@ FILE: README.md (lines: 13)
 
 
 ========================================
-FILE: css/style.css (lines: 251)
+FILE: css/style.css (lines: 278)
 ========================================
 :root {
   --bg-color: var(--tg-theme-bg-color, #f6f7f9);
@@ -270,6 +270,33 @@ input {
   padding: 8px 12px;
   border-radius: 8px;
   margin-bottom: 14px;
+}
+/* Переключатель направления (правша / левша) */
+.dir-switch {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  background: #eaeef2;
+  padding: 4px;
+  border-radius: 10px;
+  margin-bottom: 12px;
+}
+
+.dir-btn {
+  border: none;
+  background: transparent;
+  padding: 8px 6px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-muted);
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.dir-btn.active {
+  background: #ffffff;
+  color: var(--text-main);
+  box-shadow: 0 2px 6px rgba(0,0,0,0.08);
 }
 
 
