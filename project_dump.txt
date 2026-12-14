@@ -1,4 +1,4 @@
-=== PROJECT DUMP: My_size | 2026-12-14 18:49:23 UTC ===
+=== PROJECT DUMP: My_size | 2026-12-14 18:51:22 UTC ===
 
 ========================================
 FILE: README.md (lines: 13)
@@ -494,7 +494,7 @@ FILE: data/size-chart.json (lines: 43)
 
 
 ========================================
-FILE: index.html (lines: 157)
+FILE: index.html (lines: 212)
 ========================================
 <!DOCTYPE html>
 <html lang="ru">
@@ -521,7 +521,7 @@ FILE: index.html (lines: 157)
     .splash-bar { width: 45%; height: 100%; background: #0a7cff; border-radius: 3px; animation: slide 1s infinite ease-in-out; }
     @keyframes slide { 0% { transform: translateX(-100%); } 100% { transform: translateX(250%); } }
   </style>
-  <link rel="stylesheet" href="css/style.css?v=9" />
+  <link rel="stylesheet" href="css/style.css?v=12" />
 </head>
 <body>
 
@@ -533,7 +533,7 @@ FILE: index.html (lines: 157)
     <div class="splash-loader"><div class="splash-bar"></div></div>
   </div>
 
-  <!-- Верхний прицельный маркер (скрыт, пока не заполнены параметры) -->
+  <!-- Верхний прицельный маркер -->
   <div class="phone-pointer hidden" id="phone-pointer">
     <div class="pointer-arrow">▲</div>
     <div class="pointer-line"></div>
@@ -542,46 +542,80 @@ FILE: index.html (lines: 157)
 
   <main class="container">
 
-    <!-- ВЕРХНИЙ БЛОК: ЗАМЕРЯЛЬЩИК (полностью свернут, пока не введены данные) -->
+    <!-- ВЕРХНИЙ БЛОК: ЗАМЕРЯЛЬЩИК (свернут до ввода данных) -->
     <section class="card measurer-card hidden" id="measurer-panel">
       <div class="measurer-header">
         <span class="badge-zone" id="active-zone-badge">По груди (ОГ)</span>
-        <span class="dir-auto-tag" id="dir-auto-tag">Авто-направление</span>
+        <div class="header-actions">
+          <span class="dir-auto-tag" id="dir-auto-tag">180° · 3 точки</span>
+          <button type="button" class="help-toggle-btn" id="btn-toggle-help" title="Показать схему на рисунке">? Схема</button>
+        </div>
+      </div>
+
+      <!-- Сворачиваемая шторка с иллюстрацией прямо внутри замеряльщика -->
+      <div class="inline-help-drawer hidden" id="inline-help-drawer">
+        <picture id="drawer-picture">
+          <source srcset="assets/mode-solo.webp" type="image/webp" id="drawer-webp">
+          <img src="assets/mode-solo.jpg" alt="Инструкция замера" class="guide-img" id="drawer-img" />
+        </picture>
+        <p class="drawer-caption" id="drawer-caption">
+          Держите телефон экраном вверх. Приложите верхний край к боку (0°), отметьте центр (90°) и противоположный бок (180°).
+        </p>
       </div>
 
       <p class="instruction" id="instruction-text">
         Приложите <strong>верхний край</strong> к любому боку и нажмите «Тап 1».
       </p>
 
-      <!-- Визуальный SVG-гид (двухсекционная дуга: 1-я четверть + 2-я четверть) -->
-      <div class="svg-guide-box">
+      <!-- Визуальный SVG-гид: Режим 180° (Сама) -->
+      <div class="svg-guide-box" id="svg-box-180">
         <svg viewBox="0 0 280 135" class="guide-svg">
-          <!-- Серый фон всей дуги -->
           <path id="guide-track" d="M 235,40 C 235,105 45,105 45,40" fill="none" stroke="#e2e8f0" stroke-width="9" stroke-linecap="round" />
-          
-          <!-- Прогресс 1-й четверти (от старта до середины, длина 118, синий/индиго) -->
           <path id="guide-progress-q1" d="M 235,40 C 235,72 190,89 140,89" fill="none" stroke="#6366f1" stroke-width="9" stroke-linecap="round" stroke-dasharray="118" stroke-dashoffset="118" />
-
-          <!-- Прогресс 2-й четверти (от середины до финиша, длина 118, изумрудный) -->
           <path id="guide-progress-q2" d="M 140,89 C 90,89 45,72 45,40" fill="none" stroke="#10b981" stroke-width="9" stroke-linecap="round" stroke-dasharray="118" stroke-dashoffset="118" />
 
           <circle id="dot-1" cx="235" cy="40" r="7" fill="#0a7cff" />
           <text id="label-1" x="235" y="22" text-anchor="middle" class="svg-label">Старт (Бок)</text>
 
           <circle id="dot-2" cx="140" cy="89" r="7" fill="#cbd5e1" />
-          <text x="140" y="116" text-anchor="middle" class="svg-label">Середина (1/4)</text>
+          <text x="140" y="116" text-anchor="middle" class="svg-label">Середина (90°)</text>
 
           <circle id="dot-3" cx="45" cy="40" r="7" fill="#cbd5e1" />
-          <text id="label-3" x="45" y="22" text-anchor="middle" class="svg-label">Финиш (Бок)</text>
+          <text id="label-3" x="45" y="22" text-anchor="middle" class="svg-label">Финиш (180°)</text>
         </svg>
       </div>
 
+      <!-- Визуальный SVG-гид: Режим 360° (С подружкой — полный круг) -->
+      <div class="svg-guide-box hidden" id="svg-box-360">
+        <svg viewBox="0 0 260 175" class="guide-svg">
+          <!-- Базовый серый круг (R=56, центр 130,88, длина окружности ~352, четверть = 88) -->
+          <circle cx="130" cy="88" r="56" fill="none" stroke="#e2e8f0" stroke-width="9" />
+          <!-- 4 сектора круга -->
+          <circle id="ring-q1" cx="130" cy="88" r="56" fill="none" stroke="#6366f1" stroke-width="9" stroke-dasharray="88 352" stroke-dashoffset="88" transform="rotate(-90 130 88)" />
+          <circle id="ring-q2" cx="130" cy="88" r="56" fill="none" stroke="#0a7cff" stroke-width="9" stroke-dasharray="88 352" stroke-dashoffset="88" transform="rotate(0 130 88)" />
+          <circle id="ring-q3" cx="130" cy="88" r="56" fill="none" stroke="#8b5cf6" stroke-width="9" stroke-dasharray="88 352" stroke-dashoffset="88" transform="rotate(90 130 88)" />
+          <circle id="ring-q4" cx="130" cy="88" r="56" fill="none" stroke="#10b981" stroke-width="9" stroke-dasharray="88 352" stroke-dashoffset="88" transform="rotate(180 130 88)" />
 
-      <button class="btn btn-stage-0" id="btn-tap">Тап 1: Старт (приложено к боку)</button>
+          <!-- 4 контрольные точки -->
+          <circle id="rdot-1" cx="130" cy="32" r="7" fill="#0a7cff" />
+          <text x="130" y="17" text-anchor="middle" class="svg-label">1. Старт (0°)</text>
+
+          <circle id="rdot-2" cx="186" cy="88" r="7" fill="#cbd5e1" />
+          <text x="225" y="92" text-anchor="middle" class="svg-label">2. 90°</text>
+
+          <circle id="rdot-3" cx="130" cy="144" r="7" fill="#cbd5e1" />
+          <text x="130" y="166" text-anchor="middle" class="svg-label">3. 180°</text>
+
+          <circle id="rdot-4" cx="74" cy="88" r="7" fill="#cbd5e1" />
+          <text x="35" y="92" text-anchor="middle" class="svg-label">4. 270°</text>
+        </svg>
+      </div>
+
+      <button class="btn btn-stage-0" id="btn-tap">Тап 1: Старт</button>
 
       <div class="telemetry">
         <div>Дуга: <strong id="val-delta">0°</strong></div>
-        <div>Четверти: <strong id="val-q1">—</strong> / <strong id="val-q2">—</strong></div>
+        <div id="telemetry-sectors">Четверти: <strong id="val-q1">—</strong> / <strong id="val-q2">—</strong></div>
       </div>
     </section>
 
@@ -600,18 +634,37 @@ FILE: index.html (lines: 157)
         <div class="calib-title">Уточнение для <strong id="calib-zone-name">зоны</strong></div>
         <p class="calib-hint">Укажите значение по сантиметровой ленте — следующие замеры подстроятся под ваши пропорции.</p>
         <div class="calib-row">
-          <input type="number" id="input-real-cm" placeholder="См по ленте" min="45" max="165" />
+          <input type="number" id="input-real-cm" placeholder="См по ленте" min="45" max="165" oninput="if(this.value.length>3)this.value=this.value.slice(0,3);" />
           <button type="button" class="btn btn-stage-0" id="btn-save-calib">Сохранить</button>
         </div>
         <div class="calib-msg" id="calib-msg"></div>
       </div>
     </section>
 
-    <!-- БАЗОВЫЕ ПАРАМЕТРЫ И ВЫБОР ЗОНЫ -->
+    <!-- БАЗОВЫЕ ПАРАМЕТРЫ, СПОСОБ ЗАМЕРА (С ИЛЛЮСТРАЦИЯМИ) И ВЫБОР ЗОНЫ -->
     <section class="card" id="params-panel">
-      <h2>1. Ваши базовые параметры</h2>
-      <p class="instruction">Камера не используется. Укажите параметры, чтобы открыть примерочную:</p>
-      
+      <h2>1. Способ замера (без камеры)</h2>
+      <div class="mode-cards">
+        <div class="mode-card active" data-mode="180">
+          <picture>
+            <source srcset="assets/mode-solo.webp" type="image/webp">
+            <img src="assets/mode-solo.jpg" alt="Сама 180°" loading="lazy" />
+          </picture>
+          <div class="mode-card-title">Сама (180°)</div>
+          <div class="mode-card-sub">3 точки · от бока до бока</div>
+        </div>
+
+        <div class="mode-card" data-mode="360">
+          <picture>
+            <source srcset="assets/mode-duo.webp" type="image/webp">
+            <img src="assets/mode-duo.jpg" alt="С подружкой 360°" loading="lazy" />
+          </picture>
+          <div class="mode-card-title">С подружкой (360°)</div>
+          <div class="mode-card-sub">4 точки · полный круг</div>
+        </div>
+      </div>
+
+      <h2>2. Ваши базовые параметры</h2>
       <div class="gender-switch">
         <button type="button" class="gender-btn active" data-gender="F">Женский</button>
         <button type="button" class="gender-btn" data-gender="M">Мужской</button>
@@ -628,7 +681,9 @@ FILE: index.html (lines: 157)
         </label>
       </div>
 
-      <h2>2. Выберите зону замера</h2>
+      <h2>3. Выберите зону замера</h2>
+      <div class="zone-grid" id="zone-grid">
+      <h2>3. Выберите зону замера</h2>
       <div class="zone-grid" id="zone-grid">
         <button type="button" class="zone-btn" data-zone="bust">По груди (ОГ)</button>
         <button type="button" class="zone-btn" data-zone="underbust">Под грудью (ОПГ)</button>
@@ -640,11 +695,11 @@ FILE: index.html (lines: 157)
   </main>
 
   <footer class="footer">
-    <span>My_size v2.2 · Без камеры</span>
+    <span>My_size v3.0 · Без камеры</span>
   </footer>
 
-  <script src="js/measure-engine.js?v=10" defer></script>
-  <script src="js/app.js?v=10" defer></script>
+  <script src="js/measure-engine.js?v=12" defer></script>
+  <script src="js/app.js?v=12" defer></script>
   <script>
     setTimeout(() => {
       const s = document.getElementById('splash-screen');
