@@ -33,10 +33,11 @@
   const editWeight = document.getElementById('edit-weight');
 
   const btnPerm = document.getElementById('btn-permission');
-  const btnStart = document.getElementById('btn-start');
-  const btnStop = document.getElementById('btn-stop');
+  const btnTap = document.getElementById('btn-tap');
   const btnRecalc = document.getElementById('btn-recalc');
   const btnReset = document.getElementById('btn-reset');
+
+  let tapStage = 0; // 0 = ждет 1-й тап, 1 = ждет 2-й тап (центр), 2 = ждет 3-й тап (финиш)
 
   setTimeout(hideSplash, 200);
 
@@ -44,7 +45,8 @@
     if (!res) return;
     document.getElementById('result-size').innerText = res.recommendedSize;
     document.getElementById('result-details').innerText =
-      `Полный обхват: ~${res.estimatedBust} см (полудуга: ~${res.halfArcCm} см, угол: ${res.sweepAngle}°)`;
+      `Полный обхват: ~${res.estimatedBust} см (полудуга: ~${res.halfArcCm} см)`;
+    document.getElementById('result-symmetry').innerText = res.symmetryNote;
     document.getElementById('result-base-params').innerText =
       `Расчет для параметров: рост ${res.heightCm} см, вес ${res.weightKg} кг`;
 
@@ -71,13 +73,16 @@
 
     try {
       await engine.initSensors((data) => {
-        document.getElementById('val-delta').innerText = data.deltaAlpha + '°';
-        document.getElementById('val-beta').innerText = (engine.isRecording ? data.liveCurve : data.beta) + '°';
+        if (data.step === 0) return; // В покое шкала не дергается
+        document.getElementById('val-delta').innerText = data.currentArc + '°';
+        if (data.step === 2) {
+          document.getElementById('val-q1').innerText = data.q1 + '°';
+        }
 
         const progressEl = document.getElementById('guide-progress');
-        if (progressEl && engine.isRecording) {
+        if (progressEl) {
           const maxLen = 235;
-          const ratio = Math.min(data.deltaAlpha / 180, 1);
+          const ratio = Math.min(data.currentArc / 180, 1);
           progressEl.style.strokeDashoffset = maxLen * (1 - ratio);
         }
       });
@@ -89,23 +94,40 @@
     }
   });
 
-  btnStart.addEventListener('click', () => {
-    engine.startSweep();
-    btnStart.classList.add('hidden');
-    btnStop.classList.remove('hidden');
-    document.getElementById('instruction-text').innerHTML =
-      'Плавно ведите <strong>верхним краем</strong> телефона по линии груди до <strong>другого бока</strong>.';
-  });
+  btnTap.addEventListener('click', () => {
+    if (tapStage === 0) {
+      // Тап 1: Старт
+      engine.tapStart();
+      tapStage = 1;
+      btnTap.innerText = 'Тап 2: Середина груди (1/4)';
+      btnTap.className = 'btn btn-accent';
+      document.getElementById('dot-2').setAttribute('fill', '#0a7cff');
+      document.getElementById('instruction-text').innerHTML =
+        'Ведите телефон по груди до <strong>середины (центра грудины)</strong> и нажмите «Тап 2».';
+    } else if (tapStage === 1) {
+      // Тап 2: Середина груди
+      engine.tapMid();
+      tapStage = 2;
+      document.getElementById('val-q1').innerText = engine.q1Angle + '°';
+      btnTap.innerText = 'Тап 3: Готово (Правый бок)';
+      btnTap.className = 'btn btn-primary';
+      document.getElementById('dot-3').setAttribute('fill', '#0a7cff');
+      document.getElementById('instruction-text').innerHTML =
+        'Продолжайте вести до <strong>правого бока</strong> и нажмите «Тап 3: Готово».';
+    } else {
+      // Тап 3: Финиш
+      const h = Number(inputHeight.value);
+      const w = Number(inputWeight.value);
+      const res = engine.tapFinish(h, w);
 
-  btnStop.addEventListener('click', () => {
-    const h = Number(inputHeight.value);
-    const w = Number(inputWeight.value);
-    const res = engine.stopSweep(h, w);
+      document.getElementById('val-q2').innerText = engine.q2Angle + '°';
+      tapStage = 0;
 
-    stepMeasure.classList.add('hidden');
-    phonePointer.classList.add('hidden');
-    stepResult.classList.remove('hidden');
-    renderResult(res);
+      stepMeasure.classList.add('hidden');
+      phonePointer.classList.add('hidden');
+      stepResult.classList.remove('hidden');
+      renderResult(res);
+    }
   });
 
   btnRecalc.addEventListener('click', () => {
@@ -122,14 +144,22 @@
   });
 
   btnReset.addEventListener('click', () => {
+    tapStage = 0;
     stepResult.classList.add('hidden');
     stepMeasure.classList.remove('hidden');
     phonePointer.classList.remove('hidden');
-    btnStop.classList.add('hidden');
-    btnStart.classList.remove('hidden');
+
+    btnTap.innerText = 'Тап 1: Старт (Левый бок)';
+    btnTap.className = 'btn btn-primary';
+    document.getElementById('val-delta').innerText = '0°';
+    document.getElementById('val-q1').innerText = '—';
+    document.getElementById('val-q2').innerText = '—';
+    document.getElementById('dot-2').setAttribute('fill', '#94a3b8');
+    document.getElementById('dot-3').setAttribute('fill', '#94a3b8');
+
     const progressEl = document.getElementById('guide-progress');
     if (progressEl) progressEl.style.strokeDashoffset = 235;
     document.getElementById('instruction-text').innerHTML =
-      'Держите телефон экраном вверх. Приложите <strong>верхний край</strong> к <strong>левому боку</strong> (под подмышкой) и нажмите «Старт».';
+      'Приложите <strong>верхний край</strong> телефона к <strong>левому боку</strong> и нажмите «Тап 1: Старт».';
   });
 })();
