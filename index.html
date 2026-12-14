@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Умный подбор размера</title>
+  <script src="https://telegram.org"></script>
+  <style>
+    body { font-family: -apple-system, BlinkMacSystemFont, sans-serif; padding: 20px; max-width: 420px; margin: 0 auto; background: #fafafa; color: #222; }
+    .card { background: #fff; padding: 20px; border-radius: 16px; box-shadow: 0 4px 16px rgba(0,0,0,0.06); margin-bottom: 16px; }
+    input, select, button { width: 100%; padding: 14px; margin-top: 10px; border-radius: 12px; border: 1px solid #ddd; font-size: 16px; box-sizing: border-box; }
+    button { background: #111; color: #fff; border: none; font-weight: 600; cursor: pointer; }
+    button:disabled { background: #aaa; }
+    .debug { font-family: monospace; font-size: 13px; color: #666; background: #f0f0f0; padding: 10px; border-radius: 8px; margin-top: 12px; }
+  </style>
+</head>
+<body>
+
+  <div class="card">
+    <h3>1. Базовые параметры</h3>
+    <p style="font-size: 14px; color: #666;">Камера не используется. Все расчеты идут только по датчикам наклона внутри телефона.</p>
+    <input type="number" id="height" placeholder="Ваш рост (см), например 168" value="168" />
+    <input type="number" id="weight" placeholder="Ваш вес (кг), например 58" value="58" />
+    <button id="btn-permission">Активировать датчики телефона</button>
+  </div>
+
+  <div class="card" id="step-measure" style="display:none;">
+    <h3>2. Замер контура (без камеры)</h3>
+    <p id="instruction">Приложите телефон боковой гранью к центру грудины (между грудью) и нажмите «Старт».</p>
+    <button id="btn-start">Старт замера</button>
+    <button id="btn-stop" style="display:none; background: #0a7cff;">Зафиксировать точку (боковой шов)</button>
+    
+    <div class="debug" id="telemetry">
+      Угол поворота (α): 0°<br>
+      Наклон профиля (β): 0°<br>
+      Пройденная дуга: 0°
+    </div>
+  </div>
+
+  <div class="card" id="step-result" style="display:none;">
+    <h3>Ваш результат</h3>
+    <div id="result-output" style="font-size: 18px; font-weight: bold;"></div>
+  </div>
+
+  <script src="measure-engine.js"></script>
+</body>
+</html>
