@@ -1,4 +1,4 @@
-=== PROJECT DUMP: My_size | 2026-12-14 17:32:11 UTC ===
+=== PROJECT DUMP: My_size | 2026-12-14 17:32:32 UTC ===
 
 ========================================
 FILE: README.md (lines: 13)
@@ -350,14 +350,14 @@ FILE: data/size-chart.json (lines: 43)
 
 
 ========================================
-FILE: index.html (lines: 145)
+FILE: index.html (lines: 160)
 ========================================
 <!DOCTYPE html>
 <html lang="ru">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>My_size — Умный подбор размера</title>
+  <title>My_size — Умная примерочная</title>
   <style>
     body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #f6f7f9; }
     #splash-screen {
@@ -377,7 +377,7 @@ FILE: index.html (lines: 145)
     .splash-bar { width: 45%; height: 100%; background: #0a7cff; border-radius: 3px; animation: slide 1s infinite ease-in-out; }
     @keyframes slide { 0% { transform: translateX(-100%); } 100% { transform: translateX(250%); } }
   </style>
-  <link rel="stylesheet" href="css/style.css?v=6" />
+  <link rel="stylesheet" href="css/style.css?v=7" />
 </head>
 <body>
 
@@ -389,106 +389,121 @@ FILE: index.html (lines: 145)
     <div class="splash-loader"><div class="splash-bar"></div></div>
   </div>
 
-  <!-- Прицельный маркер верхнего края телефона -->
-  <div class="phone-pointer hidden" id="phone-pointer">
+  <!-- Верхний прицельный маркер -->
+  <div class="phone-pointer" id="phone-pointer">
     <div class="pointer-arrow">▲</div>
     <div class="pointer-line"></div>
-    <div class="pointer-text">Приложите верхним краем телефона к телу</div>
+    <div class="pointer-text" id="pointer-status">Заполните параметры и выберите зону ниже</div>
   </div>
 
   <main class="container">
-    <!-- Шаг 1: Базовые параметры -->
-    <section class="card" id="step-intro">
-      <h2>1. Базовые параметры</h2>
-      <p class="subtitle">Камера не используется. Расчет идет только по датчикам наклона внутри телефона.</p>
-      
-      <label class="field">
-        <span>Ваш рост (см)</span>
-        <input type="number" id="input-height" placeholder="Например, 175" min="130" max="220" />
-      </label>
 
-      <label class="field">
-        <span>Ваш вес (кг)</span>
-        <input type="number" id="input-weight" placeholder="Например, 70" min="35" max="200" />
-      </label>
-
-      <button class="btn btn-primary" id="btn-permission">Продолжить к замеру</button>
-    </section>
-
-    <!-- Шаг 2: Замер в 3 касания -->
-    <section class="card hidden" id="step-measure">
-      <h2>2. Замер в 3 касания</h2>
-
-      <!-- Переключатель стороны старта (для правшей и левшей) -->
-      <div class="dir-switch">
-        <button type="button" class="dir-btn active" id="dir-lr">От левого бока → к правому</button>
-        <button type="button" class="dir-btn" id="dir-rl">От правого бока → к левому</button>
+    <!-- ВЕРХНИЙ БЛОК: ЗАМЕРЯЛЬЩИК (заблокирован до ввода параметров) -->
+    <section class="card measurer-card locked" id="measurer-panel">
+      <div class="measurer-header">
+        <span class="badge-zone" id="active-zone-badge">Зона не выбрана</span>
+        <div class="dir-mini">
+          <button type="button" class="dir-btn active" id="dir-lr" title="От левого бока к правому">Л → П</button>
+          <button type="button" class="dir-btn" id="dir-rl" title="От правого бока к левому">П → Л</button>
+        </div>
       </div>
 
       <p class="instruction" id="instruction-text">
-        Приложите <strong>верхний край</strong> телефона к <strong>левому боку</strong> и нажмите «Тап 1: Старт».
+        Укажите <strong>пол, рост и вес</strong> ниже, затем выберите зону замера.
       </p>
 
-      <!-- Визуальный SVG-гид (вид сверху на себя: левый бок человека справа на экране) -->
+      <!-- Визуальный SVG-гид -->
       <div class="svg-guide-box">
-        <svg viewBox="0 0 280 150" class="guide-svg" aria-label="Схема замера в 3 точки">
-          <path id="guide-track" d="M 235,45 C 235,115 45,115 45,45" fill="none" stroke="#e2e8f0" stroke-width="8" stroke-linecap="round" />
-          <path id="guide-progress" d="M 235,45 C 235,115 45,115 45,45" fill="none" stroke="#0a7cff" stroke-width="8" stroke-linecap="round" stroke-dasharray="235" stroke-dashoffset="235" />
+        <svg viewBox="0 0 280 135" class="guide-svg">
+          <path id="guide-track" d="M 235,40 C 235,105 45,105 45,40" fill="none" stroke="#e2e8f0" stroke-width="8" stroke-linecap="round" />
+          <path id="guide-progress" d="M 235,40 C 235,105 45,105 45,40" fill="none" stroke="#0a7cff" stroke-width="8" stroke-linecap="round" stroke-dasharray="235" stroke-dashoffset="235" />
 
-          <!-- Точка 1: Старт (по умолчанию Левый бок человека = правая сторона экрана) -->
-          <circle id="dot-1" cx="235" cy="45" r="7" fill="#111111" />
-          <text id="label-1" x="235" y="25" text-anchor="middle" class="svg-label">1. Левый бок</text>
+          <circle id="dot-1" cx="235" cy="40" r="7" fill="#111111" />
+          <text id="label-1" x="235" y="22" text-anchor="middle" class="svg-label">1. Левый бок</text>
 
-          <!-- Точка 2: Центр груди -->
-          <circle id="dot-2" cx="140" cy="97" r="7" fill="#94a3b8" />
-          <text x="140" y="125" text-anchor="middle" class="svg-label">2. Середина груди</text>
+          <circle id="dot-2" cx="140" cy="89" r="7" fill="#94a3b8" />
+          <text x="140" y="116" text-anchor="middle" class="svg-label">2. Центр (1/4)</text>
 
-          <!-- Точка 3: Финиш (Правый бок человека = левая сторона экрана) -->
-          <circle id="dot-3" cx="45" cy="45" r="7" fill="#94a3b8" />
-          <text id="label-3" x="45" y="25" text-anchor="middle" class="svg-label">3. Правый бок</text>
+          <circle id="dot-3" cx="45" cy="40" r="7" fill="#94a3b8" />
+          <text id="label-3" x="45" y="22" text-anchor="middle" class="svg-label">3. Правый бок</text>
         </svg>
       </div>
 
-      <button class="btn btn-primary" id="btn-tap">Тап 1: Старт (Левый бок)</button>
+      <button class="btn btn-primary" id="btn-tap" disabled>Сначала заполните параметры ↓</button>
 
-      <div class="telemetry" id="telemetry-box">
-        <div>Текущая дуга: <strong id="val-delta">0°</strong></div>
-        <div>Четверть 1: <strong id="val-q1">—</strong> · Четверть 2: <strong id="val-q2">—</strong></div>
+      <div class="telemetry">
+        <div>Дуга: <strong id="val-delta">0°</strong></div>
+        <div>Четверти: <strong id="val-q1">—</strong> / <strong id="val-q2">—</strong></div>
       </div>
     </section>
 
-    <!-- Шаг 3: Результат + мгновенная корректировка -->
-    <section class="card hidden" id="step-result">
-      <h2>Ваш идеальный размер</h2>
-      <div class="result-badge" id="result-size">—</div>
-      <p class="result-details" id="result-details"></p>
-      <p class="result-symmetry" id="result-symmetry"></p>
+    <!-- БЛОК РЕЗУЛЬТАТОВ И ПОДБОРА ИЗДЕЛИЙ (появляется после первого замера) -->
+    <section class="card hidden" id="results-panel">
+      <h2>Ваша карта мерок и размеры</h2>
+      
+      <!-- Накопленные мерки -->
+      <div class="metrics-grid" id="metrics-grid"></div>
 
-      <div class="recalc-box">
-        <div class="recalc-title" id="result-base-params">Параметры расчета:</div>
-        <div class="recalc-row">
-          <label class="field-mini">
-            <span>Рост (см)</span>
-            <input type="number" id="edit-height" min="130" max="220" />
-          </label>
-          <label class="field-mini">
-            <span>Вес (кг)</span>
-            <input type="number" id="edit-weight" min="35" max="200" />
-          </label>
+      <!-- Умные рекомендации по изделиям -->
+      <div class="garments-box" id="garments-box"></div>
+
+      <!-- Кнопка вызова деликатной калибровки -->
+      <div class="calib-prompt">
+        <span>Данные не сошлись? Помогите сделать расчёт точнее:</span>
+        <button type="button" class="link-btn" id="btn-open-calib">Указать реальный замер по ленте</button>
+      </div>
+
+      <!-- Скрытая форма калибровки с ГОСТ-фильтром -->
+      <div class="calib-form hidden" id="calib-form">
+        <div class="calib-title">Уточнение для <strong id="calib-zone-name">зоны</strong></div>
+        <p class="calib-hint">Укажите значение по сантиметровой ленте — следующие замеры подстроятся под ваши пропорции.</p>
+        <div class="calib-row">
+          <input type="number" id="input-real-cm" placeholder="См по ленте" min="45" max="165" />
+          <button type="button" class="btn btn-accent" id="btn-save-calib">Сохранить</button>
         </div>
-        <button class="btn btn-accent" id="btn-recalc">Пересчитать под эти параметры</button>
+        <div class="calib-msg" id="calib-msg"></div>
+      </div>
+    </section>
+
+    <!-- НИЖНИЙ БЛОК: БАЗОВЫЕ ПАРАМЕТРЫ И ВЫБОР ЗОНЫ -->
+    <section class="card" id="params-panel">
+      <h2>Параметры и зона замера</h2>
+      <p class="subtitle">Камера не используется. Выберите зону, которую хотите измерить:</p>
+
+      <!-- Выбор зоны замера -->
+      <div class="zone-grid" id="zone-grid">
+        <button type="button" class="zone-btn" data-zone="bust">По груди (ОГ)</button>
+        <button type="button" class="zone-btn" data-zone="underbust">Под грудью (ОПГ)</button>
+        <button type="button" class="zone-btn" data-zone="waist">Талия (ОТ)</button>
+        <button type="button" class="zone-btn" data-zone="hips">Бёдра (ОБ)</button>
       </div>
 
-      <button class="btn btn-secondary" id="btn-reset">Провести замер заново</button>
+      <!-- Пол, Рост, Вес -->
+      <div class="gender-switch">
+        <button type="button" class="gender-btn active" data-gender="F">Женский</button>
+        <button type="button" class="gender-btn" data-gender="M">Мужской</button>
+      </div>
+
+      <div class="recalc-row">
+        <label class="field-mini">
+          <span>Рост (см)</span>
+          <input type="number" id="input-height" placeholder="168" min="130" max="220" />
+        </label>
+        <label class="field-mini">
+          <span>Вес (кг)</span>
+          <input type="number" id="input-weight" placeholder="58" min="35" max="200" />
+        </label>
+      </div>
     </section>
+
   </main>
 
   <footer class="footer">
-    <span>My_size v1.5</span>
+    <span>My_size v2.0 · Без камеры</span>
   </footer>
 
-  <script src="js/measure-engine.js?v=6" defer></script>
-  <script src="js/app.js?v=6" defer></script>
+  <script src="js/measure-engine.js?v=7" defer></script>
+  <script src="js/app.js?v=7" defer></script>
   <script>
     setTimeout(() => {
       const s = document.getElementById('splash-screen');
