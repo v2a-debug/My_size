@@ -1,10 +1,10 @@
 {
-  "version": "2.0",
+  "version": "2.3",
   "zones": {
-    "bust":      { "name": "По груди (ОГ)",       "fHeight": 0.495, "fBmi": 1.85, "mHeight": 0.515, "mBmi": 1.95, "gostMin": 68, "gostMax": 145 },
-    "underbust": { "name": "Под грудью (ОПГ)",    "fHeight": 0.425, "fBmi": 1.55, "mHeight": 0.465, "mBmi": 1.75, "gostMin": 60, "gostMax": 135 },
-    "waist":     { "name": "Талия (ОТ)",          "fHeight": 0.390, "fBmi": 2.15, "mHeight": 0.440, "mBmi": 2.25, "gostMin": 52, "gostMax": 140 },
-    "hips":      { "name": "Бёдра (ОБ)",          "fHeight": 0.545, "fBmi": 1.90, "mHeight": 0.520, "mBmi": 1.80, "gostMin": 76, "gostMax": 150 }
+    "bust":      { "name": "По груди (ОГ)",       "fHeight": 0.495, "fBmi": 1.85, "mHeight": 0.495, "mBmi": 1.85, "gostMin": 68, "gostMax": 145 },
+    "underbust": { "name": "Под грудью (ОПГ)",    "fHeight": 0.425, "fBmi": 1.55, "mHeight": 0.455, "mBmi": 1.70, "gostMin": 60, "gostMax": 135 },
+    "waist":     { "name": "Талия (ОТ)",          "fHeight": 0.385, "fBmi": 2.05, "mHeight": 0.425, "mBmi": 2.15, "gostMin": 52, "gostMax": 140 },
+    "hips":      { "name": "Бёдра (ОБ)",          "fHeight": 0.525, "fBmi": 1.75, "mHeight": 0.485, "mBmi": 1.65, "gostMin": 76, "gostMax": 150 }
   },
   "topsSizes": [
     { "label": "XS (40-42)",  "min": 74,  "max": 83 },
@@ -36,7 +36,7 @@
   ],
   "calibration": {
     "bmiBase": 21.5,
-    "projectionFactor": 0.28,
+    "projectionFactor": 0.25,
     "symmetryToleranceDeg": 25,
     "gostDeviationLimitPct": 0.22
   }
