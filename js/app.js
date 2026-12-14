@@ -78,7 +78,8 @@
   const checkReadyToMeasure = (shouldScroll = false) => {
     const h = Number(inputHeight.value);
     const w = Number(inputWeight.value);
-    const validParams = h >= 130 && h <= 220 && w >= 35 && w <= 200;
+    const validParams = h >= 100 && h <= 250 && w >= 30 && w <= 250;
+
 
     if (validParams && selectedZone) {
       measurerPanel.classList.remove('hidden');
