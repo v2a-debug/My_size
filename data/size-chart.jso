@@ -1,0 +1,17 @@
+{
+  "version": "1.0",
+  "sizes": [
+    { "label": "XS (40-42)", "minBust": 76, "maxBust": 83 },
+    { "label": "S (42-44)",  "minBust": 84, "maxBust": 88 },
+    { "label": "M (44-46)",  "minBust": 89, "maxBust": 94 },
+    { "label": "L (46-48)",  "minBust": 95, "maxBust": 100 },
+    { "label": "XL (48-50)", "minBust": 101, "maxBust": 108 }
+  ],
+  "calibration": {
+    "heightFactor": 0.51,
+    "bmiBase": 21,
+    "bmiFactor": 1.6,
+    "projectionThreshold": 25,
+    "projectionFactor": 0.15
+  }
+}
