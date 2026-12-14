@@ -1,4 +1,4 @@
-=== PROJECT DUMP: My_size | 2026-12-14 19:07:19 UTC ===
+=== PROJECT DUMP: My_size | 2026-12-14 19:08:54 UTC ===
 
 ========================================
 FILE: README.md (lines: 13)
@@ -791,8 +791,8 @@ FILE: index.html (lines: 210)
     <span>My_size v3.0 · Без камеры</span>
   </footer>
 
-  <script src="js/measure-engine.js?v=12" defer></script>
-  <script src="js/app.js?v=12" defer></script>
+  <script src="js/measure-engine.js?v=13" defer></script>
+  <script src="js/app.js?v=13" defer></script>
   <script>
     setTimeout(() => {
       const s = document.getElementById('splash-screen');
