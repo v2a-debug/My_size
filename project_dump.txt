@@ -1,4 +1,4 @@
-=== PROJECT DUMP: My_size | 2026-12-14 16:45:34 UTC ===
+=== PROJECT DUMP: My_size | 2026-12-14 16:46:04 UTC ===
 
 ========================================
 FILE: README.md (lines: 13)
@@ -267,23 +267,24 @@ input {
 
 
 ========================================
-FILE: data/size-chart.json (lines: 17)
+FILE: data/size-chart.json (lines: 18)
 ========================================
 {
-  "version": "1.0",
+  "version": "1.3",
   "sizes": [
-    { "label": "XS (40-42)", "minBust": 76, "maxBust": 83 },
-    { "label": "S (42-44)",  "minBust": 84, "maxBust": 88 },
-    { "label": "M (44-46)",  "minBust": 89, "maxBust": 94 },
-    { "label": "L (46-48)",  "minBust": 95, "maxBust": 100 },
-    { "label": "XL (48-50)", "minBust": 101, "maxBust": 108 }
+    { "label": "XS (40-42)",   "minBust": 74,  "maxBust": 83 },
+    { "label": "S (42-44)",    "minBust": 84,  "maxBust": 88 },
+    { "label": "M (44-46)",    "minBust": 89,  "maxBust": 94 },
+    { "label": "L (46-48)",    "minBust": 95,  "maxBust": 100 },
+    { "label": "XL (48-50)",   "minBust": 101, "maxBust": 107 },
+    { "label": "2XL (50-52)",  "minBust": 108, "maxBust": 115 },
+    { "label": "3XL (52-54)",  "minBust": 116, "maxBust": 124 },
+    { "label": "4XL (54-56)",  "minBust": 125, "maxBust": 135 }
   ],
   "calibration": {
-    "heightFactor": 0.51,
-    "bmiBase": 21,
-    "bmiFactor": 1.6,
-    "projectionThreshold": 25,
-    "projectionFactor": 0.15
+    "baseHandSpeedCmPerSec": 18.5,
+    "accelWeight": 2.2,
+    "anthropometryBlend": 0.25
   }
 }
 
