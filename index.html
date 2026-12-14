@@ -67,6 +67,34 @@
         Приложите телефон боковой гранью к центру грудины (между грудью) и нажмите «Старт».
       </p>
 
+            <!-- Визуальный SVG-гид (вид сверху) -->
+      <div class="svg-guide-box">
+        <svg viewBox="0 0 260 150" class="guide-svg" aria-label="Схема замера">
+          <!-- Схематичный контур (вид сверху) -->
+          <path d="M 40,120 C 40,55 85,45 130,45 C 175,45 220,55 220,120" fill="none" stroke="#d0d7de" stroke-width="3" stroke-linecap="round" />
+          
+          <!-- Направляющая дуга от центра (130,45) к боковому шву (212,95) -->
+          <path id="guide-track" d="M 130,45 C 170,45 202,60 212,95" fill="none" stroke="#e2e8f0" stroke-width="6" stroke-linecap="round" />
+          
+          <!-- Живая полоса прогресса (заполняется при движении телефона) -->
+          <path id="guide-progress" d="M 130,45 C 170,45 202,60 212,95" fill="none" stroke="#0a7cff" stroke-width="6" stroke-linecap="round" stroke-dasharray="105" stroke-dashoffset="105" />
+
+          <!-- Анимированная подсказка (бегущая точка) -->
+          <circle r="5" fill="#0a7cff" class="guide-pulse">
+            <animateMotion dur="2.2s" repeatCount="indefinite" path="M 130,45 C 170,45 202,60 212,95" />
+          </circle>
+
+          <!-- Точка 1: Старт (центр) -->
+          <circle cx="130" cy="45" r="6" fill="#111111" />
+          <text x="130" y="28" text-anchor="middle" class="svg-label">1. Центр (Старт)</text>
+
+          <!-- Точка 2: Финиш (бок) -->
+          <circle cx="212" cy="95" r="6" fill="#0a7cff" />
+          <text x="212" y="118" text-anchor="middle" class="svg-label">2. Бок (~90°)</text>
+        </svg>
+      </div>
+
+
       <button class="btn btn-primary" id="btn-start">Старт замера</button>
       <button class="btn btn-accent hidden" id="btn-stop">Зафиксировать точку (боковой шов)</button>
 
