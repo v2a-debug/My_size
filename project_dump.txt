@@ -1,4 +1,4 @@
-=== PROJECT DUMP: My_size | 2026-12-14 17:42:23 UTC ===
+=== PROJECT DUMP: My_size | 2026-12-14 17:42:36 UTC ===
 
 ========================================
 FILE: README.md (lines: 13)
@@ -19,17 +19,17 @@ FILE: README.md (lines: 13)
 
 
 ========================================
-FILE: css/style.css (lines: 480)
+FILE: css/style.css (lines: 422)
 ========================================
 :root {
-  --bg-color: var(--tg-theme-bg-color, #f6f7f9);
+  --bg-color: var(--tg-theme-bg-color, #f2f4f8);
   --card-bg: var(--tg-theme-secondary-bg-color, #ffffff);
-  --text-main: var(--tg-theme-text-color, #1a1a1a);
-  --text-muted: var(--tg-theme-hint-color, #6e7681);
-  --primary: var(--tg-theme-button-color, #111111);
-  --primary-text: var(--tg-theme-button-text-color, #ffffff);
+  --text-main: var(--tg-theme-text-color, #1e293b);
+  --text-muted: var(--tg-theme-hint-color, #64748b);
   --accent: #0a7cff;
-  --radius: 16px;
+  --indigo: #6366f1;
+  --emerald: #10b981;
+  --radius: 18px;
 }
 
 * {
@@ -56,7 +56,7 @@ body {
   border-radius: var(--radius);
   padding: 20px;
   margin-bottom: 16px;
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+  box-shadow: 0 6px 24px rgba(15, 23, 42, 0.06);
 }
 
 .hidden {
@@ -64,154 +64,40 @@ body {
 }
 
 h2 {
-  font-size: 18px;
-  margin-bottom: 8px;
-}
-
-.subtitle, .instruction {
-  font-size: 14px;
-  color: var(--text-muted);
-  margin-bottom: 16px;
-}
-
-.field {
-  display: block;
-  margin-bottom: 12px;
-}
-
-.field span {
-  display: block;
-  font-size: 13px;
-  color: var(--text-muted);
-  margin-bottom: 4px;
-}
-
-input {
-  width: 100%;
-  padding: 12px 14px;
-  border-radius: 12px;
-  border: 1px solid #d0d7de;
   font-size: 16px;
-  background: #fff;
-  color: #111;
-}
-
-.btn {
-  width: 100%;
-  padding: 14px;
-  border: none;
-  border-radius: 12px;
-  font-size: 16px;
-  font-weight: 600;
-  cursor: pointer;
-  margin-top: 8px;
-  transition: opacity 0.2s;
-}
-
-.btn:active {
-  opacity: 0.8;
-}
-
-.btn-primary {
-  background: var(--primary);
-  color: var(--primary-text);
-}
-
-.btn-accent {
-  background: var(--accent);
-  color: #ffffff;
-}
-
-.btn-secondary {
-  background: #eaeef2;
-  color: #1a1a1a;
-}
-
-.telemetry {
-  margin-top: 16px;
-  padding: 12px;
-  background: rgba(0, 0, 0, 0.04);
-  border-radius: 10px;
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 13px;
-  display: grid;
-  gap: 4px;
-}
-
-.result-badge {
-  font-size: 28px;
   font-weight: 700;
-  color: var(--accent);
-  margin: 12px 0;
+  margin-bottom: 12px;
+  color: var(--text-main);
 }
 
-.result-details {
+.instruction {
   font-size: 14px;
   color: var(--text-muted);
-  margin-bottom: 16px;
+  margin-bottom: 14px;
 }
 
-.footer {
-  text-align: center;
-  font-size: 12px;
-  color: var(--text-muted);
-  margin-top: 24px;
-}
-
-.footer a {
-  color: var(--text-muted);
-  text-decoration: underline;
-}
-
-/* Визуальный SVG-гид */
-.svg-guide-box {
-  background: rgba(10, 124, 255, 0.04);
-  border-radius: 14px;
-  padding: 10px;
-  margin-bottom: 16px;
-  text-align: center;
-}
-
-.guide-svg {
-  width: 100%;
-  max-width: 260px;
-  height: auto;
-  display: block;
-  margin: 0 auto;
-}
-
-.svg-label {
-  font-size: 11px;
-  font-weight: 600;
-  fill: var(--text-muted);
-  font-family: -apple-system, BlinkMacSystemFont, sans-serif;
-}
-
-#guide-progress {
-  transition: stroke-dashoffset 0.1s linear;
-}
 /* Прицельный указатель верхнего края телефона */
 .phone-pointer {
   position: sticky;
   top: 0;
   z-index: 100;
-  background: #0a7cff;
+  background: linear-gradient(90deg, #0a7cff, #2563eb);
   color: #ffffff;
   text-align: center;
   padding: 6px 12px 8px;
-  border-radius: 0 0 14px 14px;
+  border-radius: 0 0 16px 16px;
   margin: -16px -16px 16px -16px;
-  box-shadow: 0 4px 12px rgba(10, 124, 255, 0.25);
+  box-shadow: 0 4px 14px rgba(10, 124, 255, 0.25);
 }
 
 .pointer-arrow {
-  font-size: 14px;
+  font-size: 13px;
   line-height: 1;
   animation: bounceUp 1.2s infinite;
 }
 
 .pointer-line {
-  width: 60px;
+  width: 64px;
   height: 3px;
   background: #ffffff;
   margin: 4px auto;
@@ -221,7 +107,6 @@ input {
 .pointer-text {
   font-size: 12px;
   font-weight: 600;
-  letter-spacing: 0.2px;
 }
 
 @keyframes bounceUp {
@@ -229,79 +114,9 @@ input {
   50% { transform: translateY(-3px); }
 }
 
-/* Блок корректировки роста и веса в результате */
-.recalc-box {
-  background: rgba(0, 0, 0, 0.03);
-  border-radius: 12px;
-  padding: 14px;
-  margin-bottom: 12px;
-}
-
-.recalc-title {
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--text-main);
-  margin-bottom: 10px;
-}
-
-.recalc-row {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 10px;
-  margin-bottom: 6px;
-}
-
-.field-mini span {
-  display: block;
-  font-size: 12px;
-  color: var(--text-muted);
-  margin-bottom: 4px;
-}
-
-.field-mini input {
-  padding: 10px;
-  font-size: 15px;
-}
-
-.result-symmetry {
-  font-size: 13px;
-  color: #059669;
-  background: rgba(5, 150, 105, 0.08);
-  padding: 8px 12px;
-  border-radius: 8px;
-  margin-bottom: 14px;
-}
-/* Переключатель направления (правша / левша) */
-.dir-switch {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 6px;
-  background: #eaeef2;
-  padding: 4px;
-  border-radius: 10px;
-  margin-bottom: 12px;
-}
-
-.dir-btn {
-  border: none;
-  background: transparent;
-  padding: 8px 6px;
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--text-muted);
-  border-radius: 8px;
-  cursor: pointer;
-}
-
-.dir-btn.active {
-  background: #ffffff;
-  color: var(--text-main);
-  box-shadow: 0 2px 6px rgba(0,0,0,0.08);
-}
-/* Состояние заблокированного замеряльщика */
+/* Верхний блок замеряльщика */
 .measurer-card.locked {
-  opacity: 0.55;
-  transition: opacity 0.25s ease;
+  opacity: 0.6;
 }
 
 .measurer-card.locked .svg-guide-box {
@@ -316,122 +131,244 @@ input {
 }
 
 .badge-zone {
-  background: rgba(10, 124, 255, 0.1);
+  background: rgba(10, 124, 255, 0.12);
   color: var(--accent);
   font-size: 13px;
   font-weight: 700;
+  padding: 6px 12px;
+  border-radius: 10px;
+}
+
+.dir-auto-tag {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-muted);
+  background: #f1f5f9;
   padding: 5px 10px;
   border-radius: 8px;
 }
 
-.dir-mini {
-  display: flex;
-  background: #eaeef2;
-  padding: 3px;
-  border-radius: 8px;
-  gap: 3px;
-}
-
-.dir-mini .dir-btn {
-  padding: 4px 8px;
-  font-size: 11px;
-}
-
-.btn:disabled {
-  background: #cbd5e1;
-  color: #64748b;
-  cursor: not-allowed;
-}
-
-/* Кнопки выбора зоны замера */
-.zone-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 8px;
+/* Визуальный SVG-гид */
+.svg-guide-box {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 14px;
+  padding: 10px;
   margin-bottom: 14px;
 }
 
-.zone-btn {
-  padding: 11px 8px;
-  border: 1.5px solid #d0d7de;
-  background: #fff;
-  border-radius: 11px;
-  font-size: 13px;
+.guide-svg {
+  width: 100%;
+  max-width: 260px;
+  height: auto;
+  display: block;
+  margin: 0 auto;
+}
+
+.svg-label {
+  font-size: 11px;
   font-weight: 600;
+  fill: var(--text-muted);
+}
+
+#guide-progress {
+  transition: stroke-dashoffset 0.1s linear;
+}
+
+/* Главная кнопка 3 тапов с цветовой индикацией этапов и вспышкой */
+.btn {
+  width: 100%;
+  padding: 15px;
+  border: none;
+  border-radius: 14px;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.25s ease, transform 0.1s ease, box-shadow 0.25s ease;
+}
+
+.btn:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+.btn:disabled {
+  background: #e2e8f0;
+  color: #94a3b8;
+  cursor: not-allowed;
+}
+
+/* Этап 0: Готов к старту (яркий синий) */
+.btn-stage-0 {
+  background: var(--accent);
+  color: #ffffff;
+  box-shadow: 0 4px 14px rgba(10, 124, 255, 0.3);
+}
+
+/* Этап 1: Идет до центра (насыщенный индиго) */
+.btn-stage-1 {
+  background: var(--indigo);
+  color: #ffffff;
+  box-shadow: 0 4px 14px rgba(99, 102, 241, 0.35);
+}
+
+/* Этап 2: Идет до финиша (сочный изумрудный) */
+.btn-stage-2 {
+  background: var(--emerald);
+  color: #ffffff;
+  box-shadow: 0 4px 14px rgba(16, 185, 129, 0.35);
+}
+
+/* Анимация вспышки при нажатии */
+@keyframes tapFlash {
+  0% { filter: brightness(1.45); transform: scale(0.97); }
+  100% { filter: brightness(1); transform: scale(1); }
+}
+
+.btn-flash {
+  animation: tapFlash 0.35s ease-out;
+}
+
+.telemetry {
+  margin-top: 12px;
+  padding: 10px 14px;
+  background: #f8fafc;
+  border-radius: 10px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 13px;
+  color: var(--text-muted);
+  display: flex;
+  justify-content: space-between;
+}
+
+/* Крупные тактильные кнопки выбора зоны замера */
+.zone-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+.zone-btn {
+  padding: 14px 10px;
+  border: 2px solid #e2e8f0;
+  background: #f8fafc;
+  border-radius: 14px;
+  font-size: 14px;
+  font-weight: 700;
   color: var(--text-main);
   cursor: pointer;
-  transition: all 0.15s;
+  text-align: center;
+  transition: all 0.2s ease;
 }
 
 .zone-btn.active {
   border-color: var(--accent);
-  background: rgba(10, 124, 255, 0.08);
+  background: rgba(10, 124, 255, 0.1);
   color: var(--accent);
+  box-shadow: 0 4px 12px rgba(10, 124, 255, 0.12);
 }
 
-.zone-btn.done::after {
-  content: " ✓";
-  color: #059669;
+.zone-btn.done {
+  border-color: var(--emerald);
+  background: rgba(16, 185, 129, 0.08);
+  color: #065f46;
 }
 
 /* Переключатель пола */
 .gender-switch {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 6px;
-  background: #eaeef2;
-  padding: 4px;
-  border-radius: 10px;
-  margin-bottom: 12px;
+  gap: 8px;
+  background: #f1f5f9;
+  padding: 5px;
+  border-radius: 14px;
+  margin-bottom: 14px;
 }
 
 .gender-btn {
   border: none;
   background: transparent;
-  padding: 8px;
-  font-size: 13px;
-  font-weight: 600;
+  padding: 11px;
+  font-size: 14px;
+  font-weight: 700;
   color: var(--text-muted);
-  border-radius: 8px;
+  border-radius: 10px;
   cursor: pointer;
+  transition: all 0.2s ease;
 }
 
 .gender-btn.active {
   background: #ffffff;
+  color: var(--accent);
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
+}
+
+/* Поля ввода роста и веса */
+.recalc-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.field-mini span {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-muted);
+  margin-bottom: 6px;
+}
+
+.field-mini input,
+.calib-row input {
+  width: 100%;
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 2px solid #e2e8f0;
+  font-size: 16px;
+  font-weight: 600;
+  background: #ffffff;
   color: var(--text-main);
-  box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+  outline: none;
+  transition: border-color 0.2s;
+}
+
+.field-mini input:focus,
+.calib-row input:focus {
+  border-color: var(--accent);
 }
 
 /* Карточки снятых мерок и рекомендаций */
 .metrics-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 8px;
+  gap: 10px;
   margin-bottom: 14px;
 }
 
 .metric-item {
   background: #f8fafc;
   border: 1px solid #e2e8f0;
-  border-radius: 10px;
-  padding: 10px;
+  border-radius: 12px;
+  padding: 12px;
 }
 
 .metric-label {
-  font-size: 11px;
+  font-size: 12px;
   color: var(--text-muted);
+  margin-bottom: 2px;
 }
 
 .metric-val {
-  font-size: 18px;
-  font-weight: 700;
+  font-size: 20px;
+  font-weight: 800;
   color: var(--text-main);
 }
 
 .garments-box {
-  background: rgba(10, 124, 255, 0.06);
+  background: rgba(10, 124, 255, 0.08);
+  border-left: 4px solid var(--accent);
   border-radius: 12px;
-  padding: 12px;
+  padding: 14px;
   margin-bottom: 14px;
 }
 
@@ -446,10 +383,10 @@ input {
 
 /* Калибровка */
 .calib-prompt {
-  font-size: 12px;
+  font-size: 13px;
   color: var(--text-muted);
   text-align: center;
-  border-top: 1px solid #eaeef2;
+  border-top: 1px solid #e2e8f0;
   padding-top: 12px;
 }
 
@@ -457,8 +394,8 @@ input {
   background: none;
   border: none;
   color: var(--accent);
-  font-weight: 600;
-  font-size: 12px;
+  font-weight: 700;
+  font-size: 13px;
   text-decoration: underline;
   cursor: pointer;
   margin-top: 4px;
@@ -467,20 +404,20 @@ input {
 .calib-form {
   margin-top: 12px;
   background: #f8fafc;
-  padding: 12px;
+  padding: 14px;
   border-radius: 12px;
   border: 1px solid #e2e8f0;
 }
 
 .calib-title {
-  font-size: 13px;
+  font-size: 14px;
   margin-bottom: 4px;
 }
 
 .calib-hint {
   font-size: 12px;
   color: var(--text-muted);
-  margin-bottom: 8px;
+  margin-bottom: 10px;
 }
 
 .calib-row {
@@ -491,16 +428,21 @@ input {
 }
 
 .calib-row .btn {
-  margin-top: 0;
-  padding: 11px 16px;
+  padding: 12px 18px;
 }
 
 .calib-msg {
-  font-size: 12px;
+  font-size: 13px;
   margin-top: 8px;
   font-weight: 600;
 }
 
+.footer {
+  text-align: center;
+  font-size: 12px;
+  color: var(--text-muted);
+  margin-top: 16px;
+}
 
 
 ========================================
